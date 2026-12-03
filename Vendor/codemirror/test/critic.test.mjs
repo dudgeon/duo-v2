@@ -2,7 +2,7 @@
 // grammars can't drift), Accept and Reject, and Suggest Edits turning typing and Claude's hunks into signed marks.
 // Run by `Vendor/codemirror/test/run.sh` (also called from DuoChecks).
 import { EditorState } from "@codemirror/state";
-import { parseReview, reviewCore, reviewSummary, suggestHunks, reviewField } from "../src/critic.js";
+import { parseReview, reviewCore, reviewSummary, suggestHunks, reviewField, finishComposition } from "../src/critic.js";
 
 let failed = 0;
 const check = (ok, name) => { if (!ok) failed++; console.log(`${ok ? "  ✔" : "  ✘"} ${name}`); };
@@ -65,6 +65,33 @@ const off = state("Hello world.\n").update({ changes: { from: 6, insert: "big " 
 check(off === "Hello big world.\n", "with the switch off typing is plain");
 const programmatic = s0.update({ changes: { from: W, insert: "z" }, userEvent: "review" }).state.doc.toString();
 check(programmatic.includes("worldz") || programmatic.includes("zworld") || !programmatic.includes("{++z"), "Accept and Reject edits are never turned into marks");
+
+// F-762: typing that arrives as a composition (macOS inline predictions, accents, an input method). The browser owns the
+// composed text until the composition ends, and CodeMirror sends each update as a change over the text composed so far:
+// none may be rewritten into a mark mid-way (that doubled letters and put struck-through text in the wrong place); the
+// composed text becomes one signed mark when the composition ends.
+const finish = (st, composing = false) => { const v = { state: st, compositionStarted: composing, dispatch(spec) { this.state = this.state.update(spec).state; } }; finishComposition(v); return v.state; };
+const compose = (st, steps, from, to = from) => {
+  let len = to - from;
+  for (const [i, t] of steps.entries()) { st = st.update({ changes: { from, to: from + len, insert: t }, selection: { anchor: from + t.length }, userEvent: i ? "input.type.compose" : "input.type.compose.start" }).state; len = t.length; }
+  return st;
+};
+const mid = compose(s0, ["b", "bi", "big", "big "], W);
+check(mid.doc.toString() === on.replace("world", "big world"), "a composition's updates go in plain while it lasts");
+check(finish(mid, true).doc.toString() === mid.doc.toString(), "nothing is marked while the composition is still open");
+const composed = finish(mid);
+check(/Hello \{\+\+big \+\+\}\{>>@me \d{4}-\d{2}-\d{2} #s1<<\}world\./.test(composed.doc.toString()), "a finished composition is one signed insertion, where it was typed");
+check(composed.selection.main.head === composed.doc.toString().indexOf(" ++}") + 1, "the caret stays after the composed text, inside the insertion");
+const more2 = finish(compose(composed, ["x", "xy"], composed.selection.main.head));
+check(more2.doc.toString().includes("{++big xy++}") && !more2.doc.toString().includes("#s2"), "composing on inside your own insertion extends it");
+const fixed = finish(compose(s0, ["b", "bi", "b", "bir", "bird "], W));
+check(fixed.doc.toString().includes("Hello {++bird ++}{>>@me") && !fixed.doc.toString().includes("{--"), "a composition that takes letters back is still one insertion, no deletion");
+const over2 = finish(compose(s0, ["e", "ea", "earth"], W, W + 5));
+check(over2.doc.toString().includes("Hello {~~world~>earth~~}{>>@me") , "composing over a selection is one substitution of the selected text");
+const gone = finish(compose(s0, ["w", ""], W));
+check(gone.doc.toString() === on, "a composition that ends empty leaves the text as it was");
+const fmc = finish(compose(s0, ["x"], 4));
+check(fmc.doc.toString().startsWith("---\nxsuggest-edits"), "a composition in the frontmatter stays plain");
 
 console.log(failed ? `${failed} failed` : "all passed");
 process.exit(failed ? 1 : 0);

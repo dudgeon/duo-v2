@@ -11,7 +11,7 @@
 // as one (Q-244). Marks inside fenced or inline code are text. The text stays the truth (LR-30):
 // drawing hides the marks' syntax with decorations and never rewrites the document.
 import { StateField, StateEffect, EditorState, EditorSelection, Transaction } from "@codemirror/state";
-import { EditorView, Decoration, hoverTooltip } from "@codemirror/view";
+import { EditorView, Decoration, hoverTooltip, ViewPlugin } from "@codemirror/view";
 
 const OPENERS = [["{++", "++}", "ins"], ["{--", "--}", "del"], ["{~~", "~~}", "sub"], ["{==", "==}", "hl"], ["{>>", "<<}", "cm"]];
 
@@ -381,13 +381,65 @@ export function suggestHunks(state, hunks, author) {
     return { from: h.from, to: h.to, insert: markFor(old, h.insert, author, next()).text, suggested: true };
   });
 }
-const suggestTyping = EditorState.transactionFilter.of((tr) => {
-  if (!tr.docChanged || !tr.startState.field(reviewField).suggest) return tr;
-  if (!(tr.isUserEvent("input") || tr.isUserEvent("delete")) || tr.isUserEvent("input.complete")) return tr;
+// F-762: typing in a WKWebView often arrives as a composition (macOS's inline predictions, accents, an input method): the
+// browser owns the composed text in the DOM until the composition ends, and CodeMirror reads each update as a change
+// against the text it last drew. Rewriting an update into a mark mid-composition made the next read diff against text the
+// browser never had: letters doubled ("bbig"), and replaced text landed as struck-through deletions in the wrong place.
+// So a composition's updates go in plain, the composed span is kept here (where it is now, and the text it replaced),
+// and the span becomes one signed mark when the composition ends.
+const setCompose = StateEffect.define();      // null: the span was turned into its mark (or given up)
+const oneHunk = (tr) => {
   const hunks = [];
   tr.changes.iterChanges((from, to, _a, _b, ins) => hunks.push({ from, to, insert: ins.toString() }));
-  if (hunks.length !== 1) return tr;
-  const st = tr.startState, h = hunks[0];
+  return hunks.length === 1 ? hunks[0] : null;
+};
+const within = (span, h) => span && h.from >= span.from && h.to <= span.to;
+const composeField = StateField.define({
+  create: () => null,
+  update(v, tr) {
+    for (const e of tr.effects) if (e.is(setCompose)) return e.value;
+    if (!tr.docChanged) return v;
+    const h = oneHunk(tr), st = tr.startState;
+    if (h && st.field(reviewField).suggest && (within(v, h) || (!v && tr.isUserEvent("input.type.compose")))) {
+      // A composition's update: inside the span it grows or shrinks it; the first starts one, unless it's a change left plain anyway.
+      if (v) return { ...v, to: v.to + h.insert.length - (h.to - h.from) };
+      if (plainChange(st, h.from, h.to) || ownInsertionAt(st, h.from, h.to)) return null;
+      return { from: h.from, to: h.from + h.insert.length, old: st.sliceDoc(h.from, h.to) };
+    }
+    if (!v) return null;
+    const from = tr.changes.mapPos(v.from, 1), to = tr.changes.mapPos(v.to, -1);
+    return to >= from ? { ...v, from, to } : null;
+  },
+});
+// The span as its mark, once the composition is over; the caret keeps its place in the composed text.
+function finishComposition(view) {
+  const v = view.state.field(composeField, false);
+  if (!v || view.compositionStarted) return;
+  const text = view.state.sliceDoc(v.from, v.to);
+  if (!text && !v.old || text === v.old) { view.dispatch({ effects: setCompose.of(null) }); return; }
+  const m = markFor(v.old, text, view.state.field(reviewerField), nextIds(view.state.doc)());
+  const head = view.state.selection.main.head;
+  const inner = v.from + 3 + (v.old && text ? v.old.length + 2 : 0);
+  const caret = head > v.to ? head + m.text.length - (v.to - v.from) : !text ? Math.min(head, v.from) : head >= v.from ? inner + (head - v.from) : head;
+  view.dispatch({ changes: { from: v.from, to: v.to, insert: m.text }, selection: EditorSelection.cursor(caret), effects: setCompose.of(null), userEvent: "input.type.suggest" });
+}
+const composeWatch = ViewPlugin.fromClass(class {
+  constructor(view) { this.view = view; this.timer = null; }
+  update(u) { if (u.state.field(composeField, false) && !u.view.compositionStarted) this.soon(0); }
+  soon(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => finishComposition(this.view), ms); }
+  destroy() { clearTimeout(this.timer); }
+}, {
+  // CodeMirror flushes a composition's last change just after compositionend, or not at all (F-762).
+  eventHandlers: { compositionend() { this.soon(60); } },
+});
+
+const suggestTyping = EditorState.transactionFilter.of((tr) => {
+  if (!tr.docChanged || !tr.startState.field(reviewField).suggest) return tr;
+  if (!(tr.isUserEvent("input") || tr.isUserEvent("delete")) || tr.isUserEvent("input.complete") || tr.isUserEvent("input.type.suggest")) return tr;
+  const h = oneHunk(tr), st = tr.startState;
+  if (!h) return tr;
+  // A composition's text goes in plain and becomes its mark when the composition ends (composeField, F-762).
+  if (tr.isUserEvent("input.type.compose") || within(st.field(composeField, false), h)) return tr;
   if (plainChange(st, h.from, h.to) || (h.from === h.to && ownInsertionAt(st, h.from, h.to))) return tr;
   if (h.from !== h.to && ownInsertionAt(st, h.from, h.to)) return tr;
   const author = st.field(reviewerField), id = nextIds(st.doc)();
@@ -420,10 +472,10 @@ export const reviewTheme = EditorView.baseTheme({
 });
 
 // Always on: the parse, the switch and the signing of edits. Drawing is the live preview's (`reviewDrawing`).
-export const reviewCore = [reviewField, markupField, reviewerField, suggestTyping, reviewTheme];
+export const reviewCore = [reviewField, markupField, reviewerField, composeField, suggestTyping, composeWatch, reviewTheme];
 export const reviewDrawing = [decoField, labelHover];
 
-export { reviewField, markupField, reviewerField, signatureName, today };
+export { reviewField, markupField, reviewerField, signatureName, today, composeField, finishComposition };
 
 // The next free id of a kind (`c` threads, `s` suggestions) over every id the document uses.
 export function nextId(doc, prefix) {

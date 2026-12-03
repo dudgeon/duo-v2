@@ -571,6 +571,41 @@ public enum FixtureHarness {
         case "bar-select":   // bar-select:<from>[-<to>]: the caret or selection, as a click or drag leaves it
             let r = (parts.count > 1 ? parts[1] : "0").split(separator: "-").compactMap { Int($0) }
             model.editor.run("duo.select(a, b); return 1", ["a": r.first ?? 0, "b": r.last ?? 0]) { _ in }
+        case "caret-at":   // caret-at:<text>[+n]: the caret n characters into the first <text> of the document (`~` for a space)
+            let arg = (parts.count > 1 ? parts[1] : "").replacingOccurrences(of: "~", with: " ")
+            let plus = arg.range(of: "+", options: .backwards)
+            let find = plus.map { String(arg[..<$0.lowerBound]) } ?? arg, n = plus.flatMap { Int(arg[$0.upperBound...]) } ?? 0
+            model.editors.active = .main; model.webFocus = .editor; model.editorRevision += 1
+            let w = model.editor.webView
+            w.window?.makeFirstResponder(w)
+            model.editor.run("const i = duo.text().indexOf(f); if (i < 0) return -1; duo.select(i + n); return i + n", ["f": find, "n": n]) { v in
+                FileHandle.standardError.write(Data("caret-at: \(v.map { "\($0)" } ?? "nil")\n".utf8)) }
+        case "editor-type", "editor-compose":   // F-762: text into the editor the way AppKit hands a keyboard's input to the web view's
+            // NSTextInputClient, one step every 80 ms. editor-type:<text> as plain keys (insertText per character; `~` a space,
+            // `⏎` Return, `⌫` Backspace); editor-compose:<word> as a composition (macOS inline predictions, accents, an input
+            // method): setMarkedText with each longer prefix, then insertText of the word. Needs a key window, so a visible run
+            // (Geoff's OK): a background window has no input context and its page takes nothing (F-518).
+            let w = model.editor.webView
+            guard let win = w.window, let client = w as NSView as? NSTextInputClient else { break }
+            if !TestBackground.isOn { NSApp.activate(ignoringOtherApps: true) }; win.makeKey()   // a background launch never activates (F-227)
+            win.makeFirstResponder(w)
+            FileHandle.standardError.write(Data("\(parts[0]): key=\(win.isKeyWindow) inputContext=\(w.inputContext != nil)\n".utf8))
+            let text = (parts.count > 1 ? parts[1] : "").replacingOccurrences(of: "~", with: " ")
+            let none = NSRange(location: NSNotFound, length: 0)
+            var steps: [() -> Void] = []
+            if parts[0] == "editor-compose" {
+                for n in 1...max(1, text.count) { let t = String(text.prefix(n)); steps.append { client.setMarkedText(t, selectedRange: NSRange(location: t.utf16.count, length: 0), replacementRange: none) } }
+                steps.append { client.insertText(text, replacementRange: none) }
+            } else {
+                for ch in text {
+                    steps.append {
+                        if ch == "⏎" { client.doCommand(by: #selector(NSResponder.insertNewline(_:))) }
+                        else if ch == "⌫" { client.doCommand(by: #selector(NSResponder.deleteBackward(_:))) }
+                        else { client.insertText(String(ch), replacementRange: none) }
+                    }
+                }
+            }
+            for (i, step) in steps.enumerated() { DispatchQueue.main.asyncAfter(deadline: .now() + 0.08 * Double(i), execute: step) }
         case "bar-listen":   // the mic listening on the showing document (hint row, filled mic)
             if let u = model.editorIfLoaded?.url { model.voice.showFixture(.listening, target: .document(u.path), level: 0.6, onMicrophone: false) }
         case "bar-nomic":    // no microphone connected: the faint struck mic
