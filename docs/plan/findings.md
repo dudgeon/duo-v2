@@ -6677,3 +6677,12 @@ Fixed: a composition's updates go in plain. `composeField` keeps the composed sp
 ## F-763 · Real typing in the editor needs a key window on an unlocked screen; the harness can now send it (2026-12-03)
 
 The harness's `editor-type:<text>` and `editor-compose:<word>` give the editor's web view text the way AppKit hands it a keyboard's input. `editor-type` sends `insertText`, `insertNewline` and `deleteBackward` per character (`~` is a space, `⏎` Return, `⌫` Backspace). `editor-compose` sends `setMarkedText` for each longer prefix, then `insertText`, as inline predictions and input methods do. `caret-at:<text>[+n]` places the caret first. In a background instance nothing lands: the window is never key, `inputContext` is nil, and the page takes no text, as F-518 found for Dictation. The same happened in a visible run (`DUO_TEST_FOREGROUND=1`, launched without `open -g`), because the screen was locked (`CGSSessionScreenIsLocked` 1), so no window could become key. Keys sent to a background window (`keyDown`, or `sendEvent`) are dropped too. A real-input check therefore needs Geoff at an unlocked Mac (Q-608).
+
+## F-764 · A page's DOM keeps each text node exactly as the file wrote it, which is what lets page edits land in the source (html-edit study, 2026-12-07)
+
+- An HTML parser (WebKit's, as any, by the HTML spec) puts a text node's characters in the DOM unchanged except that entities are decoded, CRLF and lone CR become LF, and a newline right after `<pre>`, `<listing>` or `<textarea>` is dropped. Whitespace, line breaks and indentation stay in `Text.data`; only rendering collapses them. The run's offset table must carry those exceptions as it carries entities.
+- Parser fix-ups (an implied `<tbody>`, a `<p>` closed by a block) move elements, not text.
+- So the DOM's non-blank text nodes, in document order, pair one to one with the non-blank text runs that the editor's lezer HTML parser finds in the source, by equal decoded text, with no attribute or marker injected into the page. A node a script built or changed has no equal run, and is locked.
+- A decoded offset maps to a source offset through the run's entity positions. A change at those offsets is the only thing written, so the file's formatting survives a save.
+- Not yet tested in WebKit: the claim follows the HTML parsing spec and was reasoned, not measured. The build's node tests (`html-runs.test.mjs`) and a WebKit check must confirm it, including CRLF files, `<pre>`, `<template>` and `<textarea>`.
+- Study: `docs/design/html-edit-study/` (board `save`).

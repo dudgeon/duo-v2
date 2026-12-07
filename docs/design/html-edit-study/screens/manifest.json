@@ -1,0 +1,30 @@
+{
+ "study": "html-edit-study",
+ "status": "study, not approved",
+ "boards": [
+  {
+   "file": "overview.html",
+   "png": "png/overview.png"
+  },
+  {
+   "file": "option-a.html",
+   "png": "png/option-a.png"
+  },
+  {
+   "file": "option-b.html",
+   "png": "png/option-b.png"
+  },
+  {
+   "file": "option-c.html",
+   "png": "png/option-c.png"
+  },
+  {
+   "file": "comments.html",
+   "png": "png/comments.png"
+  },
+  {
+   "file": "save.html",
+   "png": "png/save.png"
+  }
+ ]
+}

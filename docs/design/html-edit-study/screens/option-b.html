@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="design-size" content="1560x1000" />
+<meta name="design-kind" content="board" />
+<!--
+Option B: edit beside the source, always in a split (DL-275).
+STUDY BOARD, not approved. Drawn for docs/design/html-edit-study/ (2026-12-07). Every new mark is a [P].
+-->
+<title>Duo · HTML edit · B, beside source</title>
+<style>
+body{margin:0}
+.bd{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;color:#1f2328;background:#eceef1;box-sizing:border-box;padding:48px}
+.k{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d}
+.h{font-size:24px;line-height:32px;font-weight:600;margin:6px 0 10px}
+.intro{font-size:13px;line-height:20px;color:#5b636d;max-width:1320px;margin:0}
+.intro b{color:#1f2328}
+.lbl{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.P{font:10px/14px ui-monospace,'SF Mono',Menlo,monospace;color:#5b636d;border:1px dashed #8b939c;border-radius:3px;padding:0 3px;letter-spacing:0;text-transform:none;font-weight:400;white-space:nowrap}
+.light{--ground:#f3f4f6;--pane:#ffffff;--sel:#e9ecef;--text:#1f2328;--text2:#5b636d;--rule:#c9cdd3;--edge:#8b939c;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f5d565;--edit:#d6eddc;--focus:#1f2328}
+.dark{--ground:#131518;--pane:#181a1e;--sel:#262a30;--text:#e6e8eb;--text2:#9aa1ab;--rule:#2b2f36;--edge:#6e7681;--a2:#7fb0ee;--a3:#7cc98a;--hl:#4f4112;--hla:#6b5a1a;--edit:#1f3a28;--focus:#e6e8eb}
+.classic{--ground:#f0e9d6;--pane:#fbf8ee;--sel:#f2d9b8;--text:#1a1410;--text2:#7b6f58;--rule:#d4c8a6;--edge:#b8ab8e;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f0cb6a;--edit:#d6eddc;--focus:#c66a2e}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cell{width:460px;flex:none}
+.cap{font-size:12px;line-height:18px;color:#5b636d;margin:10px 0 0}
+.cap b{color:#1f2328;font-weight:600}
+.pane{box-sizing:border-box;background:var(--pane);color:var(--text);border:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:20px;position:relative;height:440px}
+.tabs{flex:none;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:24px;padding:0 16px;border-bottom:1px solid var(--rule);color:var(--text2);box-shadow:inset 0 2px 0 var(--focus)}
+.tabs b{color:var(--text);font-weight:600}
+.bar{flex:none;height:24px;box-sizing:border-box;display:flex;align-items:center;gap:2px;padding:0 8px 0 10px;background:var(--pane);border-bottom:1px solid var(--rule);font-size:12px;line-height:16px;white-space:nowrap}
+.g{flex:none;width:24px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.g.on{background:var(--sel);color:var(--text)}
+.tb{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;gap:4px;padding:0 6px;color:var(--text)}
+.tb.on{background:var(--sel)}
+.tb.dim{color:var(--edge)}
+.mode{flex:none;height:20px;display:flex;align-items:center;gap:4px;padding:0 6px 0 4px;color:var(--text);font-weight:600}
+.n{color:var(--text2);padding:0 6px}
+.def{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;padding:0 9px;background:var(--text);color:var(--pane);font-weight:500;margin-left:2px}
+.def.dim{background:var(--sel);color:var(--edge)}
+.sep{flex:none;width:1px;height:12px;background:var(--rule);margin:0 5px}
+.sp{flex:1}
+.sbar{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--ground);border-bottom:1px solid var(--rule);font-size:13px;line-height:18px}
+.btn{flex:none;display:inline-flex;align-items:center;height:22px;box-sizing:border-box;padding:0 9px;border:1px solid var(--edge);border-radius:6px;background:var(--pane);font-size:12px;line-height:16px;color:var(--text);white-space:nowrap}
+.btn.d{background:var(--text);border-color:var(--text);color:var(--pane)}
+.page{flex:1;position:relative;overflow:hidden;background:#ffffff;color:#20302f;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif}
+.pnav{display:flex;align-items:center;gap:16px;padding:10px 22px;background:#0f3d3e;color:#d9efe9;font-size:12px;line-height:16px}
+.pnav b{color:#ffffff;font-weight:700;letter-spacing:.2px}
+.pbody{padding:18px 22px}
+.page h1{font-size:22px;line-height:28px;margin:0 0 8px;color:#0f3d3e;font-weight:700}
+.page p{margin:0 0 12px;font-size:13px;line-height:20px}
+.cta{display:inline-block;padding:7px 14px;border-radius:6px;background:#1f7a5a;color:#ffffff;font-size:13px;line-height:18px;font-weight:600}
+.page h2{font-size:15px;line-height:20px;margin:18px 0 6px;color:#0f3d3e}
+.page ol{margin:0;padding:0 0 0 18px;font-size:13px;line-height:20px}
+.status{margin-top:14px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:#eef6f3;font-size:12px;line-height:16px;color:#335}
+.dotg{width:8px;height:8px;border-radius:4px;background:#1f7a5a;flex:none}
+.hov{outline:1px dashed var(--edge);outline-offset:2px;border-radius:2px}
+.foc{outline:1px solid var(--text2);outline-offset:2px;border-radius:2px}
+.lock{outline:1px dotted var(--edge);outline-offset:2px;border-radius:2px}
+.chg{text-decoration:underline dotted var(--a2);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.cl{background:var(--edit)}
+.caret{display:inline-block;width:1.5px;height:1.05em;background:#20302f;vertical-align:-0.15em;margin:0 -0.75px}
+.tip{position:absolute;font-size:11px;line-height:14px;padding:4px 8px;background:var(--pane);color:var(--text);border:1px solid var(--rule);border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.tip i{font-style:normal;color:var(--text2)}
+.cursor{position:absolute;width:12px;height:16px}
+.spec{font-size:12px;line-height:18px;color:#1f2328}
+.spec p{margin:0 0 8px}
+.spec b{font-weight:600}
+.spec code,.mono{font:11px/16px ui-monospace,'SF Mono',Menlo,monospace}
+.specs{display:flex;gap:40px;margin-top:36px}
+.specs > div{width:460px;flex:none}
+.src{flex:1;padding:12px 12px 12px 14px;overflow:hidden;font:12px/19px ui-monospace,'SF Mono',Menlo,monospace;white-space:pre-wrap;color:var(--text);background:var(--pane)}
+.t{color:#1d5fa8}.at{color:#7b3fb5}.s{color:#2f7d32}.c{color:#5b636d;font-style:italic}
+.ln{display:block;padding-left:24px;text-indent:-24px}
+.flash{background:var(--sel);border-radius:2px}
+.split{display:flex;flex:1;min-height:0}
+.side{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.div{width:1px;background:var(--rule);flex:none}
+.rail{width:16px;flex:none;border-left:1px solid var(--rule);background:var(--ground)}
+.dimname{color:var(--edge)}
+</style>
+</head>
+<body>
+<div class="bd" style="width:1560px;height:1000px">
+<div class="k">HTML direct editing · option B <span class="P">[P]</span></div>
+<div class="h">B · Edit beside the source, always</div>
+<p class="intro"><b>Edit opens the split</b>, <span class="mono">refunds.html ⫼ Source</span> (DL-275), with the page side editable. Each keystroke lands in the source side at once (one buffer), its range washed in <span class="mono">selected</span> and fading as <span class="mono">claudeEdit</span> does, and the source scrolls to follow. Save, Discard and the comments are A’s. In a pane too narrow for two 340 sides the split folds (DL-276) and this is A with the source on the rail. <b>Not recommended:</b> most edits are a word on a page Claude wrote, and the right pane is 460 by default, where B is always folded. In A, ⌥⌘P gives the same view to anyone who wants it.</p>
+
+<div class="row" style="margin-top:28px">
+<div style="width:960px;flex:none">
+<div class="lbl">Light · 960 (a wide right pane) · editing, the edit landing in the source</div>
+<div class="pane light" style="height:520px">
+<div class="tabs"><span>Project</span><b>refunds.html ⫼ Source •</b><span>+</span></div>
+<div class="split">
+<div class="side">
+<div class="bar">
+<span class="mode"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.5 2l2.5 2.5L5 10.5 2 11l.5-3z" /></svg>Editing</span>
+<span class="sep"></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" /><path d="M6 6l5 2-2 1-1 2z" fill="currentColor" /></svg></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 3h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H6l-3 2.5V10h-.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M4.5 5.5h5M4.5 7.5h3" /></svg></span>
+<span class="sp"></span>
+<span class="n">1 change</span>
+<span class="tb">Discard</span>
+<span class="def">Save</span>
+</div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made simple</h1>
+<p class="foc">Customers get their money back in <span class="chg">two</span><span class="caret"></span> working days, and you never touch a spreadsheet.</p>
+<span class="cta">Start a refund</span>
+<h2>How it works</h2>
+<ol><li>Pick the order.</li><li>Choose full or partial.</li><li>We email the receipt.</li></ol>
+<div class="status"><span class="dotg"></span>All systems normal · updated 2 min ago</div>
+</div>
+</div>
+</div>
+<div class="div"></div>
+<div class="side">
+<div class="src"><span class="ln"><span class="t">&lt;header</span> <span class="at">class</span>=<span class="s">"nav"</span><span class="t">&gt;</span></span><span class="ln">  <span class="t">&lt;b&gt;</span>Acme Pay<span class="t">&lt;/b&gt;</span> <span class="t">&lt;a</span> <span class="at">href</span>=<span class="s">"pricing.html"</span><span class="t">&gt;</span>Pricing<span class="t">&lt;/a&gt;</span></span><span class="ln"><span class="t">&lt;/header&gt;</span></span><span class="ln"><span class="t">&lt;main&gt;</span></span><span class="ln">  <span class="t">&lt;h1&gt;</span>Refunds, made simple<span class="t">&lt;/h1&gt;</span></span><span class="ln">  <span class="t">&lt;p&gt;</span>Customers get their money back in <span class="flash">two</span> working days, and you never touch a spreadsheet.<span class="t">&lt;/p&gt;</span></span><span class="ln">  <span class="t">&lt;a</span> <span class="at">class</span>=<span class="s">"cta"</span> <span class="at">href</span>=<span class="s">"#start"</span><span class="t">&gt;</span>Start a refund<span class="t">&lt;/a&gt;</span></span><span class="ln">  <span class="t">&lt;h2&gt;</span>How it works<span class="t">&lt;/h2&gt;</span></span><span class="ln">  <span class="t">&lt;ol&gt;</span></span><span class="ln">    <span class="t">&lt;li&gt;</span>Pick the order.<span class="t">&lt;/li&gt;</span></span><span class="ln">    <span class="t">&lt;li&gt;</span>Choose full or partial.<span class="t">&lt;/li&gt;</span></span><span class="ln">    <span class="t">&lt;li&gt;</span>We email the receipt.<span class="t">&lt;/li&gt;</span></span><span class="ln">  <span class="t">&lt;/ol&gt;</span></span><span class="ln">  <span class="t">&lt;div</span> <span class="at">id</span>=<span class="s">"status"</span><span class="t">&gt;&lt;/div&gt;</span></span><span class="ln">  <span class="t">&lt;script</span> <span class="at">src</span>=<span class="s">"status.js"</span><span class="t">&gt;&lt;/script&gt;</span></span><span class="ln"><span class="t">&lt;/main&gt;</span></span></div>
+</div>
+</div>
+</div>
+<p class="cap"><b>The page side is A’s page and bar; the source side is View › Source’s editor</b> (DL-346, never the formatting bar). The word typed on the page is washed in <span class="mono">selected</span> in the source and fades over <span class="mono">motion.highlightIn</span> <span class="P">[P]</span>. Note what the source makes plain: the status line is an empty <span class="mono">&lt;div&gt;</span> a script fills, which is why it can’t be edited.</p>
+</div>
+
+<div class="cell">
+<div class="lbl">Light · 460 · the same, folded</div>
+<div class="pane light" style="height:520px">
+<div class="tabs"><span>Project</span><b>refunds.html</b><span class="dimname">⫼ Source</span><b style="font-weight:400">•</b><span>+</span></div>
+<div class="split">
+<div class="side">
+<div class="bar">
+<span class="mode"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.5 2l2.5 2.5L5 10.5 2 11l.5-3z" /></svg>Editing</span>
+<span class="sep"></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" /><path d="M6 6l5 2-2 1-1 2z" fill="currentColor" /></svg></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 3h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H6l-3 2.5V10h-.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M4.5 5.5h5M4.5 7.5h3" /></svg></span>
+<span class="sp"></span>
+<span class="n">1 change</span>
+<span class="tb">Discard</span>
+<span class="def">Save</span>
+</div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made simple</h1>
+<p class="foc">Customers get their money back in <span class="chg">two</span><span class="caret"></span> working days, and you never touch a spreadsheet.</p>
+<span class="cta">Start a refund</span>
+<h2>How it works</h2>
+<ol><li>Pick the order.</li><li>Choose full or partial.</li><li>We email the receipt.</li></ol>
+</div>
+</div>
+</div>
+<div class="rail"></div>
+</div>
+</div>
+<p class="cap"><b>Folded</b> under two 340 sides (DL-275, DL-276): the source becomes the 16 rail and the tab’s dimmed name. This is A, plus a tab that says ⫼. In the default 460 pane B is always this.</p>
+</div>
+</div>
+
+<div class="specs" style="margin-top:28px">
+<div class="spec">
+<div class="lbl">What B adds to A</div>
+<p><b>Scroll-follow, page to source:</b> the source keeps the edited run in view. Q-399 asks the other way (source caret to page); this needs only the run’s offset, which the text map has. <b>The flash</b> on each landing. <b>Edit opens the split</b> (and unfolds it when there’s room); Done or Save closes it back to the page tab.</p>
+</div>
+<div class="spec">
+<div class="lbl">For and against</div>
+<p><b>For:</b> nothing is hidden; you learn the file as you edit it; script-built text is explained by what you see. <b>Against:</b> two panes for a one-word fix; the console narrows to make room; in the default 460 pane it’s A anyway. Geoff chose a toggle over source-beside-always for View › Source (DL-346, A over B).</p>
+</div>
+<div class="spec">
+<div class="lbl">Cost</div>
+<p>A plus about 3 days: scroll-follow from the page, the flash, and Edit opening and closing the split. Needs nothing from ENH-301 (two editable views of one file): the page side writes to the buffer through the text map, not as a second editor.</p>
+</div>
+</div>
+</div>
+</body>
+</html>

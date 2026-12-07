@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="design-size" content="1560x920" />
+<meta name="design-kind" content="board" />
+<!--
+Option C: edit one element at a time, in a popover (ENH-311 grown up).
+STUDY BOARD, not approved. Drawn for docs/design/html-edit-study/ (2026-12-07). Every new mark is a [P].
+-->
+<title>Duo · HTML edit · C, element by element</title>
+<style>
+body{margin:0}
+.bd{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;color:#1f2328;background:#eceef1;box-sizing:border-box;padding:48px}
+.k{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d}
+.h{font-size:24px;line-height:32px;font-weight:600;margin:6px 0 10px}
+.intro{font-size:13px;line-height:20px;color:#5b636d;max-width:1320px;margin:0}
+.intro b{color:#1f2328}
+.lbl{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.P{font:10px/14px ui-monospace,'SF Mono',Menlo,monospace;color:#5b636d;border:1px dashed #8b939c;border-radius:3px;padding:0 3px;letter-spacing:0;text-transform:none;font-weight:400;white-space:nowrap}
+.light{--ground:#f3f4f6;--pane:#ffffff;--sel:#e9ecef;--text:#1f2328;--text2:#5b636d;--rule:#c9cdd3;--edge:#8b939c;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f5d565;--edit:#d6eddc;--focus:#1f2328}
+.dark{--ground:#131518;--pane:#181a1e;--sel:#262a30;--text:#e6e8eb;--text2:#9aa1ab;--rule:#2b2f36;--edge:#6e7681;--a2:#7fb0ee;--a3:#7cc98a;--hl:#4f4112;--hla:#6b5a1a;--edit:#1f3a28;--focus:#e6e8eb}
+.classic{--ground:#f0e9d6;--pane:#fbf8ee;--sel:#f2d9b8;--text:#1a1410;--text2:#7b6f58;--rule:#d4c8a6;--edge:#b8ab8e;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f0cb6a;--edit:#d6eddc;--focus:#c66a2e}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cell{width:460px;flex:none}
+.cap{font-size:12px;line-height:18px;color:#5b636d;margin:10px 0 0}
+.cap b{color:#1f2328;font-weight:600}
+.pane{box-sizing:border-box;background:var(--pane);color:var(--text);border:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:20px;position:relative;height:440px}
+.tabs{flex:none;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:24px;padding:0 16px;border-bottom:1px solid var(--rule);color:var(--text2);box-shadow:inset 0 2px 0 var(--focus)}
+.tabs b{color:var(--text);font-weight:600}
+.bar{flex:none;height:24px;box-sizing:border-box;display:flex;align-items:center;gap:2px;padding:0 8px 0 10px;background:var(--pane);border-bottom:1px solid var(--rule);font-size:12px;line-height:16px;white-space:nowrap}
+.g{flex:none;width:24px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.g.on{background:var(--sel);color:var(--text)}
+.tb{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;gap:4px;padding:0 6px;color:var(--text)}
+.tb.on{background:var(--sel)}
+.tb.dim{color:var(--edge)}
+.mode{flex:none;height:20px;display:flex;align-items:center;gap:4px;padding:0 6px 0 4px;color:var(--text);font-weight:600}
+.n{color:var(--text2);padding:0 6px}
+.def{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;padding:0 9px;background:var(--text);color:var(--pane);font-weight:500;margin-left:2px}
+.def.dim{background:var(--sel);color:var(--edge)}
+.sep{flex:none;width:1px;height:12px;background:var(--rule);margin:0 5px}
+.sp{flex:1}
+.sbar{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--ground);border-bottom:1px solid var(--rule);font-size:13px;line-height:18px}
+.btn{flex:none;display:inline-flex;align-items:center;height:22px;box-sizing:border-box;padding:0 9px;border:1px solid var(--edge);border-radius:6px;background:var(--pane);font-size:12px;line-height:16px;color:var(--text);white-space:nowrap}
+.btn.d{background:var(--text);border-color:var(--text);color:var(--pane)}
+.page{flex:1;position:relative;overflow:hidden;background:#ffffff;color:#20302f;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif}
+.pnav{display:flex;align-items:center;gap:16px;padding:10px 22px;background:#0f3d3e;color:#d9efe9;font-size:12px;line-height:16px}
+.pnav b{color:#ffffff;font-weight:700;letter-spacing:.2px}
+.pbody{padding:18px 22px}
+.page h1{font-size:22px;line-height:28px;margin:0 0 8px;color:#0f3d3e;font-weight:700}
+.page p{margin:0 0 12px;font-size:13px;line-height:20px}
+.cta{display:inline-block;padding:7px 14px;border-radius:6px;background:#1f7a5a;color:#ffffff;font-size:13px;line-height:18px;font-weight:600}
+.page h2{font-size:15px;line-height:20px;margin:18px 0 6px;color:#0f3d3e}
+.page ol{margin:0;padding:0 0 0 18px;font-size:13px;line-height:20px}
+.status{margin-top:14px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:#eef6f3;font-size:12px;line-height:16px;color:#335}
+.dotg{width:8px;height:8px;border-radius:4px;background:#1f7a5a;flex:none}
+.hov{outline:1px dashed var(--edge);outline-offset:2px;border-radius:2px}
+.foc{outline:1px solid var(--text2);outline-offset:2px;border-radius:2px}
+.lock{outline:1px dotted var(--edge);outline-offset:2px;border-radius:2px}
+.chg{text-decoration:underline dotted var(--a2);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.cl{background:var(--edit)}
+.caret{display:inline-block;width:1.5px;height:1.05em;background:#20302f;vertical-align:-0.15em;margin:0 -0.75px}
+.tip{position:absolute;font-size:11px;line-height:14px;padding:4px 8px;background:var(--pane);color:var(--text);border:1px solid var(--rule);border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.tip i{font-style:normal;color:var(--text2)}
+.cursor{position:absolute;width:12px;height:16px}
+.spec{font-size:12px;line-height:18px;color:#1f2328}
+.spec p{margin:0 0 8px}
+.spec b{font-weight:600}
+.spec code,.mono{font:11px/16px ui-monospace,'SF Mono',Menlo,monospace}
+.specs{display:flex;gap:40px;margin-top:36px}
+.specs > div{width:460px;flex:none}
+.chip{position:absolute;display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:var(--pane);border:1px solid var(--edge);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pop{position:absolute;width:280px;box-sizing:border-box;background:var(--pane);border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:12px;line-height:18px;color:var(--text);box-shadow:0 4px 16px rgba(0,0,0,.14);font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.pop .lab{color:var(--text2);margin:6px 0 2px}
+.fld{border:1px solid var(--edge);border-radius:6px;padding:5px 8px;font-size:13px;line-height:20px;background:var(--pane)}
+.fld.f{box-shadow:0 0 0 3px var(--sel)}
+.pop .r{display:flex;gap:6px;margin-top:10px}
+.thumb{width:44px;height:30px;border-radius:4px;background:#cfe3dc;flex:none}
+</style>
+</head>
+<body>
+<div class="bd" style="width:1560px;height:920px">
+<div class="k">HTML direct editing · option C <span class="P">[P]</span></div>
+<div class="h">C · One element at a time, in a popover</div>
+<p class="intro"><b>No page-wide mode.</b> Hovering a text element shows a small ✎ chip at its top right; a click opens a 280 popover under it with the element’s text in a field, plus <b>Link</b> for an <span class="mono">&lt;a&gt;</span>, <b>Image</b> and <b>Alt</b> for an <span class="mono">&lt;img&gt;</span>. Apply writes into the buffer; the tab shows the unsaved dot; ⌘S saves. This is ENH-311 grown up. <b>Not recommended:</b> it isn’t “direct textual changes” (each edit is a click, a field and Apply), and you don’t see the text in its own type and layout until it lands. Its strength, attributes, is kept for later as A’s Edit Link… and Edit Image… (ENH-363).</p>
+
+<div class="row" style="margin-top:28px">
+<div class="cell">
+<div class="lbl">Light · 460 · hovering a heading</div>
+<div class="pane light">
+<div class="tabs"><span>Project</span><b>refunds.html</b><span>+</span></div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1><span class="hov">Refunds, made simple</span></h1>
+<p>Customers get their money back in three working days, and you never touch a spreadsheet.</p>
+<span class="cta">Start a refund</span>
+<h2>How it works</h2>
+<ol><li>Pick the order.</li><li>Choose full or partial.</li><li>We email the receipt.</li></ol>
+</div>
+<span class="chip light" style="left:262px;top:52px"><svg width="12" height="12" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.5 2l2.5 2.5L5 10.5 2 11l.5-3z" /></svg></span>
+<svg class="cursor" style="left:200px;top:70px" viewBox="0 0 12 16" aria-hidden="true"><path d="M1 1v12l3-3 2 5 2-1-2-5h4z" fill="#000" stroke="#fff" stroke-width="1" /></svg>
+</div>
+</div>
+<p class="cap"><b>No bar.</b> Every element with text the file holds shows the dashed outline and a 20 chip on <span class="mono">pane</span> with a <span class="mono">controlEdge</span> border at its top right while hovered. Script-built text shows no chip. The picker and Send to Claude stay on right-click.</p>
+</div>
+
+<div class="cell">
+<div class="lbl">Light · 460 · editing a paragraph’s text</div>
+<div class="pane light">
+<div class="tabs"><span>Project</span><b>refunds.html</b><span>+</span></div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made simple</h1>
+<p class="foc">Customers get their money back in three working days, and you never touch a spreadsheet.</p>
+<h2>How it works</h2>
+</div>
+<div class="pop light" style="left:22px;top:146px">
+<div class="lab" style="margin-top:0">Text</div>
+<div class="fld f">Customers get their money back in two<span class="caret" style="background:var(--text)"></span> working days, and you never touch a spreadsheet.</div>
+<div class="r"><span class="btn d">Apply</span><span class="btn">Cancel</span><span class="sp"></span><span class="btn">Comment…</span></div>
+</div>
+</div>
+</div>
+<p class="cap"><b>The popover</b> sits under the element (above it near the pane’s foot), with the element’s text as plain text. Return applies; ⇧Return is a line break; Esc cancels. Inline tags inside the element (<span class="mono">&lt;b&gt;</span>, <span class="mono">&lt;a&gt;</span>) make it one field per text run, which gets clumsy fast.</p>
+</div>
+
+<div class="cell">
+<div class="lbl">Light · 460 · a link: text and address</div>
+<div class="pane light">
+<div class="tabs"><span>Project</span><b>refunds.html •</b><span>+</span></div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made simple</h1>
+<p>Customers get their money back in two working days, and you never touch a spreadsheet.</p>
+<span class="cta foc">Start a refund</span>
+<h2>How it works</h2>
+</div>
+<div class="pop light" style="left:22px;top:178px">
+<div class="lab" style="margin-top:0">Text</div>
+<div class="fld">Request a refund</div>
+<div class="lab">Link</div>
+<div class="fld f">#start<span class="caret" style="background:var(--text)"></span></div>
+<div class="r"><span class="btn d">Apply</span><span class="btn">Cancel</span></div>
+</div>
+</div>
+</div>
+<p class="cap"><b>Attributes come easily</b> because the popover is a form: a link’s address, an image’s file and alt text (Choose… opens Duo’s file chooser in the project). Each Apply is one undo step and one change to the buffer, written at the attribute’s own range.</p>
+</div>
+</div>
+
+<div class="specs" style="margin-top:28px">
+<div class="spec">
+<div class="lbl">What C shares with A</div>
+<p>The buffer (View › Source’s), Save through DL-77, undo, Claude’s rewrites and conflicts, and K2’s comments (Comment… in the popover). The text map is simpler: one element at a time, matched by its text.</p>
+</div>
+<div class="spec">
+<div class="lbl">For and against</div>
+<p><b>For:</b> attributes and images from day one; no mode to be in or forget; small, safe writes. <b>Against:</b> not what Geoff described (no Edit button, no typing on the page); slow for more than one change; a 280 field is cramped for a long paragraph; the edited text isn’t seen in its own type until it lands.</p>
+</div>
+<div class="spec">
+<div class="lbl">Cost</div>
+<p>About 5 days: the chip and hover (1), the popover and its fields per element kind (2), writing text and attribute ranges (1), verbs and checks (1). Verbs: <span class="mono">duo2 html text &lt;selector&gt; [&lt;text&gt;]</span>, <span class="mono">html attr &lt;selector&gt; &lt;name&gt; [&lt;value&gt;]</span>.</p>
+</div>
+</div>
+</div>
+</body>
+</html>

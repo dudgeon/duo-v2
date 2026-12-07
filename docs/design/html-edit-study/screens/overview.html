@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="design-size" content="1560x900" />
+<meta name="design-kind" content="board" />
+<!--
+Overview of the HTML direct-editing study: what is reused, the options, the recommendation, the questions for Geoff.
+STUDY BOARD, not approved. Drawn for docs/design/html-edit-study/ (2026-12-07).
+-->
+<title>Duo · HTML edit · overview</title>
+<style>
+body{margin:0}
+.bd{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;color:#1f2328;background:#eceef1;box-sizing:border-box;padding:48px}
+.k{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d}
+.h{font-size:24px;line-height:32px;font-weight:600;margin:6px 0 10px}
+.intro{font-size:13px;line-height:20px;color:#5b636d;max-width:1320px;margin:0}
+.intro b{color:#1f2328}
+.lbl{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.P{font:10px/14px ui-monospace,'SF Mono',Menlo,monospace;color:#5b636d;border:1px dashed #8b939c;border-radius:3px;padding:0 3px;letter-spacing:0;text-transform:none;font-weight:400;white-space:nowrap}
+.light{--ground:#f3f4f6;--pane:#ffffff;--sel:#e9ecef;--text:#1f2328;--text2:#5b636d;--rule:#c9cdd3;--edge:#8b939c;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f5d565;--edit:#d6eddc;--focus:#1f2328}
+.dark{--ground:#131518;--pane:#181a1e;--sel:#262a30;--text:#e6e8eb;--text2:#9aa1ab;--rule:#2b2f36;--edge:#6e7681;--a2:#7fb0ee;--a3:#7cc98a;--hl:#4f4112;--hla:#6b5a1a;--edit:#1f3a28;--focus:#e6e8eb}
+.classic{--ground:#f0e9d6;--pane:#fbf8ee;--sel:#f2d9b8;--text:#1a1410;--text2:#7b6f58;--rule:#d4c8a6;--edge:#b8ab8e;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f0cb6a;--edit:#d6eddc;--focus:#c66a2e}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cell{width:460px;flex:none}
+.cap{font-size:12px;line-height:18px;color:#5b636d;margin:10px 0 0}
+.cap b{color:#1f2328;font-weight:600}
+.pane{box-sizing:border-box;background:var(--pane);color:var(--text);border:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:20px;position:relative;height:440px}
+.tabs{flex:none;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:24px;padding:0 16px;border-bottom:1px solid var(--rule);color:var(--text2);box-shadow:inset 0 2px 0 var(--focus)}
+.tabs b{color:var(--text);font-weight:600}
+.bar{flex:none;height:24px;box-sizing:border-box;display:flex;align-items:center;gap:2px;padding:0 8px 0 10px;background:var(--pane);border-bottom:1px solid var(--rule);font-size:12px;line-height:16px;white-space:nowrap}
+.g{flex:none;width:24px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.g.on{background:var(--sel);color:var(--text)}
+.tb{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;gap:4px;padding:0 6px;color:var(--text)}
+.tb.on{background:var(--sel)}
+.tb.dim{color:var(--edge)}
+.mode{flex:none;height:20px;display:flex;align-items:center;gap:4px;padding:0 6px 0 4px;color:var(--text);font-weight:600}
+.n{color:var(--text2);padding:0 6px}
+.def{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;padding:0 9px;background:var(--text);color:var(--pane);font-weight:500;margin-left:2px}
+.def.dim{background:var(--sel);color:var(--edge)}
+.sep{flex:none;width:1px;height:12px;background:var(--rule);margin:0 5px}
+.sp{flex:1}
+.sbar{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--ground);border-bottom:1px solid var(--rule);font-size:13px;line-height:18px}
+.btn{flex:none;display:inline-flex;align-items:center;height:22px;box-sizing:border-box;padding:0 9px;border:1px solid var(--edge);border-radius:6px;background:var(--pane);font-size:12px;line-height:16px;color:var(--text);white-space:nowrap}
+.btn.d{background:var(--text);border-color:var(--text);color:var(--pane)}
+.page{flex:1;position:relative;overflow:hidden;background:#ffffff;color:#20302f;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif}
+.pnav{display:flex;align-items:center;gap:16px;padding:10px 22px;background:#0f3d3e;color:#d9efe9;font-size:12px;line-height:16px}
+.pnav b{color:#ffffff;font-weight:700;letter-spacing:.2px}
+.pbody{padding:18px 22px}
+.page h1{font-size:22px;line-height:28px;margin:0 0 8px;color:#0f3d3e;font-weight:700}
+.page p{margin:0 0 12px;font-size:13px;line-height:20px}
+.cta{display:inline-block;padding:7px 14px;border-radius:6px;background:#1f7a5a;color:#ffffff;font-size:13px;line-height:18px;font-weight:600}
+.page h2{font-size:15px;line-height:20px;margin:18px 0 6px;color:#0f3d3e}
+.page ol{margin:0;padding:0 0 0 18px;font-size:13px;line-height:20px}
+.status{margin-top:14px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:#eef6f3;font-size:12px;line-height:16px;color:#335}
+.dotg{width:8px;height:8px;border-radius:4px;background:#1f7a5a;flex:none}
+.hov{outline:1px dashed var(--edge);outline-offset:2px;border-radius:2px}
+.foc{outline:1px solid var(--text2);outline-offset:2px;border-radius:2px}
+.lock{outline:1px dotted var(--edge);outline-offset:2px;border-radius:2px}
+.chg{text-decoration:underline dotted var(--a2);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.cl{background:var(--edit)}
+.caret{display:inline-block;width:1.5px;height:1.05em;background:#20302f;vertical-align:-0.15em;margin:0 -0.75px}
+.tip{position:absolute;font-size:11px;line-height:14px;padding:4px 8px;background:var(--pane);color:var(--text);border:1px solid var(--rule);border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.tip i{font-style:normal;color:var(--text2)}
+.cursor{position:absolute;width:12px;height:16px}
+.spec{font-size:12px;line-height:18px;color:#1f2328}
+.spec p{margin:0 0 8px}
+.spec b{font-weight:600}
+.spec code,.mono{font:11px/16px ui-monospace,'SF Mono',Menlo,monospace}
+.specs{display:flex;gap:40px;margin-top:36px}
+.specs > div{width:460px;flex:none}
+.card{background:#ffffff;border:1px solid #c9cdd3;border-radius:8px;padding:14px 16px;box-sizing:border-box;font-size:12px;line-height:18px}
+.card h3{font-size:15px;line-height:20px;margin:0 0 6px;font-weight:600}
+.card p{margin:0 0 6px}
+.card.rec{border:1.5px solid #1f2328}
+.tag{display:inline-block;font:600 10px/16px -apple-system,system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;padding:0 6px;border-radius:4px;background:#1f2328;color:#fff;margin-left:6px;vertical-align:2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.reuse{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.reuse .card b{font-weight:600}
+.q{font-size:13px;line-height:20px;margin:0 0 8px}
+.q b{font-weight:600}
+</style>
+</head>
+<body>
+<div class="bd" style="width:1560px;height:900px">
+<div class="k">Duo · design round · 2026-12-07 · for Geoff’s pick</div>
+<div class="h">Direct editing for HTML pages</div>
+<p class="intro">Geoff: “When an HTML file is open in Duo, the user can click an edit button and then make direct textual changes to the file. Select elements with a send to Claude to describe your change experience, like commenting. And then a save button to save the changes. Please think hard about reusability and where we can leverage existing features.” Research: <span class="mono">docs/design/html-edit-study/README.md</span>. Boards: A, B, C, Comments, What Save writes.</p>
+
+<div class="lbl" style="margin-top:24px">Built on what Duo has</div>
+<div class="reuse">
+<div class="card"><b>The page</b> · HTML viewer (DL-67, DL-175, DL-224). Edit mode stops its 1 s reload, as the picker does today.</div>
+<div class="card"><b>The document</b> · View › Source’s buffer (DL-346): one document in two views. Undo, unsaved dot, ⌘S, history.</div>
+<div class="card"><b>Saving</b> · DL-77’s merge-first save, Keep Mine / Use Theirs, Claude’s green (DL-186).</div>
+<div class="card"><b>Selecting</b> · the element picker and its bar (DL-67 to DL-70); its overlay draws edit mode’s outlines.</div>
+<div class="card"><b>Commenting</b> · the review margin and @claude (DL-237, DL-251), hosted beside a page as Word, PowerPoint and PDF do (DL-337).</div>
+<div class="card"><b>Add Comment on a pick</b> · the deck’s picker row (DL-284).</div>
+<div class="card"><b>The bar</b> · the formatting bar’s size, glyphs, Comment ⌥⌘M and right-hand slot (DL-266, DL-317).</div>
+<div class="card"><b>Seeing it land</b> · split view, <span class="mono">page.html ⫼ Source</span> (DL-275), one buffer.</div>
+</div>
+<p class="cap"><b>The one new piece</b> is a map from page text to source offsets (F-516, ENH-311), so Save writes only the changed characters and never a re-serialised DOM: see <b>What Save writes</b>.</p>
+
+<div class="lbl" style="margin-top:24px">The options</div>
+<div class="grid">
+<div class="card rec"><h3>A · Edit in place, with a page bar <span class="tag">Recommended</span></h3><p>A 24 bar on every HTML page: Select Element, Comment, <b>✎ Edit</b>. Edit makes the file’s text typable on the page; <b>Discard</b> and <b>Save</b> take Edit’s place. Script-built text is locked. ⌥⌘P shows each edit land in the source. About 7 days.</p></div>
+<div class="card"><h3>B · Edit beside the source</h3><p>Edit opens <span class="mono">page ⫼ Source</span>; each keystroke flashes in the source, which scrolls to follow. Folds to A under two 340 sides, which is always in a 460 pane. A plus about 3 days.</p></div>
+<div class="card"><h3>C · One element at a time</h3><p>A ✎ chip on hover opens a popover with the element’s text, link or image fields; Apply, then ⌘S. Attributes for free, but no typing on the page. About 5 days. Its attribute editing comes later to A (ENH-363).</p></div>
+</div>
+
+<div class="cols" style="display:flex;gap:40px;margin-top:24px">
+<div style="width:740px;flex:none">
+<div class="lbl">Geoff’s five questions, as A answers them</div>
+<p class="q"><b>What is editable?</b> Text the file holds: headings, paragraphs, list items, cells, link and button text, SVG text. Not attributes, images, form values, <span class="mono">&lt;script&gt;</span> or <span class="mono">&lt;style&gt;</span>, nor new elements (Return moves to the next block). Links and images: later, ENH-363.</p>
+<p class="q"><b>The page’s scripts?</b> Keep running; Duo stops reloads, navigation and form submits, and takes keys first. Text a script made or changed is locked, with “Comment to ask Claude”.</p>
+<p class="q"><b>What does Save write?</b> Only the changed characters, at their source offsets, escaped only where they must be; everything else byte for byte. Through the editor’s <span class="mono">saveNow</span>.</p>
+<p class="q"><b>Undo?</b> The buffer’s one history, across page and Source; Discard is undoable.</p>
+<p class="q"><b>Claude rewrites during an edit?</b> DL-77: a clean merge re-draws the page at your place with Claude’s text in green; an overlap gets Keep Mine / Use Theirs, and the page waits.</p>
+</div>
+<div style="width:680px;flex:none">
+<div class="lbl">For Geoff to decide</div>
+<p class="q"><b>Q-609</b> · A (recommended), B or C?</p>
+<p class="q"><b>Q-610</b> · A note on a picked element: <b>K2</b>, a comment kept in the file, in the margin, sent by @claude on Post (recommended), or <b>K1</b>, send only, as today?</p>
+<p class="q"><b>Q-611</b> · Save, not autosave, while editing a page (recommended: edit mode holds autosave until Save; Source and Markdown keep autosaving)?</p>
+<p class="q"><b>Q-612</b> · The page bar always on HTML pages (recommended), or only while the page has the pointer or keyboard?</p>
+<p class="q"><b>Q-613</b> · ⌥⌘E for Edit Page (a new chord under DL-34)?</p>
+<p class="q" style="color:#5b636d">Tracking: edits untracked, marked until Save (T1). Tracking in the file would change the page (T2, ruled out).</p>
+</div>
+</div>
+</div>
+</body>
+</html>
