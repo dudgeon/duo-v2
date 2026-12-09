@@ -1346,6 +1346,17 @@ public enum FixtureHarness {
                 arguments: ["s": parts.count > 1 ? parts[1] : "a"], in: nil, in: .page, completionHandler: nil)
         case "send-html-selection": model.htmlSelectionPayload { if let p = $0 { model.send(p) } }
         case "html-pick": if parts.count > 1 { model.htmlViewer.pick(selector: parts[1]) }
+        // Direct editing (DL-353): page-edit, page-type:<selector>=><word>=><new> (as typed), page-hover:<selector>.
+        case "page-edit": model.togglePageEdit()
+        case "page-comment": model.addPageComment()   // Add Comment on the picked element
+        case "page-thread": if let o = model.htmlViewerIfLoaded?.office, parts.count > 1 { o.activeID = parts[1]; o.margin.activate(parts[1]); o.lightAnchor(parts[1]) }
+        case "page-type":
+            let p = (parts.count > 1 ? parts[1] : "").components(separatedBy: "=>")
+            if p.count == 3 { model.htmlViewer.webView.callAsyncJavaScript(
+                "if (!__duoEdit.selectWord(s, w)) return false; document.activeElement.dispatchEvent(new InputEvent('beforeinput', {inputType: 'insertText', data: n, bubbles: true, cancelable: true})); return true",
+                arguments: ["s": p[0], "w": p[1], "n": p[2]], in: nil, in: .page) { r in
+                    if case .success(let v) = r { FileHandle.standardError.write(Data("page-type: \(v)\n".utf8)) } else { FileHandle.standardError.write(Data("page-type: failed\n".utf8)) } } }
+        case "page-hover": if parts.count > 1 { model.htmlViewer.webView.callAsyncJavaScript("__duoEdit.hover(s); return 1", arguments: ["s": parts[1]], in: nil, in: .page) { _ in } }
         // The PowerPoint viewer (pptx-handoff): slide-go:<n>, slide-picking, slide-hover:<slide>/<id>
         // (the picker's dashed outline, B), slide-pick:<slide>/<id> (a shape picked, C).
         case "right":   // right:hidden|shown, or toggle: the right pane (DL-129), as ⌥⌘0

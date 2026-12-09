@@ -26,6 +26,7 @@ extension AppModel {
         let existing = htmlViewer.office
         let o = htmlViewer.useOffice()
         guard existing == nil else { return o }
+        pickerRevision += 1   // the pane lays out room for it
         let call: (String, [String: Any], @escaping @MainActor (Any?) -> Void) -> Void = { [weak self] js, args, done in
             self?.htmlViewer.webView.callAsyncJavaScript(js, arguments: args, in: nil, in: .page) { r in
                 if case .success(let v) = r { done(v) } else { done(nil) }
@@ -73,8 +74,18 @@ extension AppModel {
             v.stopPicking()
             let o = pageMargin()
             o.querySelection = { done in done(OfficeMargin.Selection(at: [tag, "\(index)", "\(count)"], y: y, text: a["text"] as? String ?? "")) }
-            o.compose { [self] ok in if ok { pushPageReviewState(); noteUnsavedInComposer() } }
+            o.compose { [self] ok in
+                guard ok else { return }
+                lightComposing(selector)
+                pushPageReviewState()
+                noteUnsavedInComposer()
+            }
         }
+    }
+
+    private func lightComposing(_ selector: String?) {
+        htmlViewer.webView.callAsyncJavaScript("return window.__duoEdit ? __duoEdit.compose(s, c) : true",
+                                               arguments: ["s": selector as Any? ?? NSNull(), "c": Self.pageOverlayColours], in: nil, in: .page) { _ in }
     }
 
     /// The composer says when Claude couldn't see what is on the page yet (comments board).
@@ -123,6 +134,7 @@ extension AppModel {
             let text = (body["text"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return }
             o.composed()
+            lightComposing(nil)
             let tag = c.at[0]
             let claude = Self.namesClaude(text)
             let edit = pageEdit(file)
@@ -143,7 +155,7 @@ extension AppModel {
                 // @claude reads the file, not the buffer: its comment goes to disk, and the editor merges it in.
                 writePage(file, disk: claude && (unsaved || edit != nil), add, done: sent)
             }
-        case "cancel": o.cancelCompose()
+        case "cancel": o.cancelCompose(); lightComposing(nil)
         case "reply":
             guard let id, let text = body["text"] as? String, !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
             let claude = Self.namesClaude(text)

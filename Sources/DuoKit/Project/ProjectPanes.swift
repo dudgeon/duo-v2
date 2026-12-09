@@ -953,6 +953,8 @@ struct RightPane: View {
                     let title = ConsoleTabStrip.short(tab.title)
                     // A document waiting in conflict says so on its tab (S3-4).
                     let conflicted = !active && tab.isDocument && (model.liveFile(tab.id).map { model.editorIfLoaded?.keptInConflict($0) == true } ?? false)
+                    // Edits held on the page, not in the file yet (DL-353): the one document tab with an unsaved dot.
+                    let unsaved = tab.isDocument && AppModel.isHTMLPath(tab.id) && (model.liveFile(tab.id).flatMap { model.pageEdit($0) }.map { model.pageHasChanges($0) } ?? false)
                     let closeSlot = tab.isDocument ? DuoMetric.tabCloseSize + DuoMetric.tabCloseTitleGap : 0
                     let outside = AppModel.isOutsideFile(tab.id)
                     let opener = model.webTabs[tab.id]?.opener.flatMap { o in tabs.first(where: { $0.id == o })?.title }   // gone with its opener
@@ -969,7 +971,7 @@ struct RightPane: View {
                         if let split = model.splitTab(tab.id) {
                             SplitTabNames(split: split, title: title, tabActive: active)
                         } else {
-                            Text("\(Text(title).foregroundStyle(active ? DuoColor.text : DuoColor.text2))\(conflicted ? Text(" · conflict").foregroundStyle(DuoColor.text) : Text(""))")
+                            Text("\(Text(title).foregroundStyle(active ? DuoColor.text : DuoColor.text2))\(Text(unsaved ? " •" : "").foregroundStyle(active ? DuoColor.text : DuoColor.text2))\(conflicted ? Text(" · conflict").foregroundStyle(DuoColor.text) : Text(""))")
                                 .duoText(active ? .bodyEmphasis : .body)
                                 .lineLimit(1)
                         }

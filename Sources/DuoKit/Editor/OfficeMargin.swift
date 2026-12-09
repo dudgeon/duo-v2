@@ -15,6 +15,9 @@ public final class OfficeMargin {
     public var commentsShown = true { didSet { if oldValue != commentsShown { if !commentsShown { cancelCompose() }; push() } } }
     /// "n closed · Show": closed threads drawn folded.
     public var showClosed = false { didSet { if oldValue != showClosed { push(); onShowClosed?(showClosed) } } }
+    /// A page keeps its width beside comments (DL-353's boards): always the gutter and popover.
+    @ObservationIgnored public var alwaysNarrow = false
+    private var marginWidth: CGFloat { alwaysNarrow ? min(paneWidth, 400) : paneWidth }
     /// Observed: the viewers' bars change under 420 (Review ⌄ in place of ‹ ›).
     public var paneWidth: CGFloat = 1000 { didSet { if oldValue != paneWidth { push() } } }
     @ObservationIgnored public private(set) var threads: [OfficeComments.Thread] = []
@@ -87,14 +90,14 @@ public final class OfficeMargin {
         pushPending = false
         let live = commentsShown
         guard live, !threads.isEmpty || composing != nil else {
-            margin.setState(threads: [], paneWidth: paneWidth, showClosed: showClosed, reviewer: Review.signatureName(reviewer)); return
+            margin.setState(threads: [], paneWidth: marginWidth, showClosed: showClosed, reviewer: Review.signatureName(reviewer)); return
         }
         queryAnchors { [weak self] anchors in
             guard let self else { return }
             var y: [String: Double] = [:]
             for a in anchors { if let id = a["id"] as? String, let v = a["y"] as? Double { y[id] = v } }
             self.lastY = y
-            self.margin.setState(threads: self.marginThreads(y), paneWidth: self.paneWidth, showClosed: self.showClosed, reviewer: Review.signatureName(self.reviewer))
+            self.margin.setState(threads: self.marginThreads(y), paneWidth: self.marginWidth, showClosed: self.showClosed, reviewer: Review.signatureName(self.reviewer))
             self.margin.setScroll(CGFloat(self.scrollTop))
             if let c = self.composing { self.margin.moveComposer(y: CGFloat(c.y)) }
             if let id = self.pendingActive, y[id] != nil, self.threads.contains(where: { $0.id == id }) {

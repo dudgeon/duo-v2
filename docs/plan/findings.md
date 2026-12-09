@@ -6686,3 +6686,10 @@ The harness's `editor-type:<text>` and `editor-compose:<word>` give the editor's
 - A decoded offset maps to a source offset through the run's entity positions. A change at those offsets is the only thing written, so the file's formatting survives a save.
 - Not yet tested in WebKit: the claim follows the HTML parsing spec and was reasoned, not measured. The build's node tests (`html-runs.test.mjs`) and a WebKit check must confirm it, including CRLF files, `<pre>`, `<template>` and `<textarea>`.
 - Study: `docs/design/html-edit-study/` (board `save`).
+
+## F-765 Editing an HTML page: how the text map was built (DL-353, 2026-12-08)
+
+- The source's text runs come from a small tokenizer of Duo's own (`Vendor/codemirror/src/html-runs.js`), not lezer as the study said: it needed only tags, comments, raw-text elements and `<template>`, plus where each character reference sits.
+- A page's text node is paired with a source run only when the page shows exactly as many nodes with that parent tag and text as the file has. If a script adds or removes one, none of that text takes typing: Duo can't write to the wrong place, at the price of locking some text it could have paired.
+- WebKit agrees with F-764 on the sample page (`HTMLEditChecks`): typing and Save change only the typed characters. CRLF files were tested in node only.
+- The hover and caret outlines follow the element's box, so a heading's outline runs the pane's width; the board draws it close around the words.

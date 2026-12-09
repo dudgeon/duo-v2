@@ -25,7 +25,7 @@ struct HTMLPageBar: View {
                     .padding(.leading, 4).padding(.trailing, 6)
                     DuoColor.rule.frame(width: DuoMetric.borderHairline, height: FormatBarLogic.separatorHeight).padding(.horizontal, 5)
                 }
-                glyph("page-select", "cursorarrow.and.square.on.square.dashed", help: "Select Element", on: model.htmlViewerIfLoaded?.picking == true) {   // action: html pick
+                glyph("page-select", "viewfinder", help: "Select Element", on: model.htmlViewerIfLoaded?.picking == true) {   // action: html pick
                     if model.htmlViewerIfLoaded?.picking == true { model.htmlViewerIfLoaded?.stopPicking() } else { model.htmlViewer.startPicking() }
                 }
                 glyph("page-comment", "text.bubble", help: "Add Comment ⌥⌘M", on: model.htmlViewerIfLoaded?.office?.composing != nil) {   // action: comment add
@@ -59,6 +59,8 @@ struct HTMLPageBar: View {
     private func glyph(_ id: String, _ symbol: String, help: String, on: Bool, run: @escaping () -> Void) -> some View {
         let lit = on || model.formatBarHover == id
         return Image(systemName: symbol).font(.system(size: FormatBarLogic.symbolSize))
+            // Select Element is the board's corner brackets with a pointer in them.
+            .overlay { if symbol == "viewfinder" { Image(systemName: "cursorarrow").font(.system(size: FormatBarLogic.symbolSize * 0.6, weight: .bold)).offset(x: 1, y: 1) } }
             .foregroundStyle(lit ? DuoColor.text : DuoColor.text2)
             .frame(width: FormatBarLogic.glyphWidth, height: FormatBarLogic.controlHeight)
             .background(RoundedRectangle(cornerRadius: FormatBarLogic.glyphRadius).fill(lit ? DuoColor.selected : .clear))
@@ -133,7 +135,7 @@ struct HTMLPageBody<Page: View>: View {
             .overlay(alignment: .trailing) {
                 if let office, office.margin.width > 0 { PdfMarginHost(margin: office.margin).frame(width: office.margin.width) }
             }
-            .onChange(of: geo.size.width, initial: true) { _, w in model.htmlViewerIfLoaded?.office?.paneWidth = w }
+            .onChange(of: geo.size.width, initial: true) { _, w in model.htmlViewerIfLoaded?.paneWidth = w; model.htmlViewerIfLoaded?.office?.paneWidth = w }
         }
     }
 }

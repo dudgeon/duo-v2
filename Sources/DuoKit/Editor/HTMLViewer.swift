@@ -37,11 +37,15 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
     var onPageLoaded: ((URL) -> Void)?
     /// Direct editing's messages from the page.
     var onEditMessage: ((String, [String: Any]) -> Void)?
+    /// The pane's width, kept for a margin made after the pane was laid out.
+    var paneWidth: CGFloat = 1000
     /// The review margin beside a page with comments (DL-353 K2): Markdown's own cards. Made when first needed.
     public private(set) var office: OfficeMargin?
     func useOffice() -> OfficeMargin {
         if let o = office { return o }
         let o = OfficeMargin(kind: "htmlMargin")
+        o.alwaysNarrow = true
+        o.paneWidth = paneWidth
         office = o
         return o
     }

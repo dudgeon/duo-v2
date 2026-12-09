@@ -102,13 +102,14 @@ enum HTMLEditScript {
     return b;
   }
   function draw() {
-    if (!layer && !on && !comments.length) return;
+    if (!layer && !on && !comments.length && !pending) return;
     ensure();
     layer.textContent = "";
     for (const c of comments) {
       if (!c.el.isConnected) continue;
       box(c.el, c.id === activeComment ? `border:2px solid ${colors.commentActive}` : `border:1px solid ${colors.comment}`);
     }
+    if (pending && pending.isConnected) box(pending, `border:2px solid ${colors.commentActive}`);
     if (!on || paused) return;
     if (focused && focused.isConnected) box(focused, `border:1px solid ${colors.focus}`);
     if (hovered && hovered.el !== focused && hovered.el.isConnected) {
@@ -372,6 +373,14 @@ enum HTMLEditScript {
     draw();
     return anchors();
   };
+  // The element a comment is being written on.
+  let pending = null;
+  const compose = (sel, colorsIn) => {
+    if (colorsIn) colors = { ...colors, ...colorsIn };
+    pending = sel ? document.querySelector(sel) : null;
+    draw();
+    return true;
+  };
   const anchors = () => comments.filter((c) => c.el.isConnected).map((c) => ({ id: c.id, y: c.el.getBoundingClientRect().top + scrollY }));
   document.addEventListener("click", (e) => {
     if (on || window.__duo?.picking()) return;
@@ -380,7 +389,7 @@ enum HTMLEditScript {
   }, true);
 
   window.__duoEdit = {
-    start, stop, setTexts, showClaude, textOf, anchorOf, setComments, anchors,
+    start, stop, setTexts, showClaude, textOf, anchorOf, setComments, anchors, compose,
     pause: (p) => { paused = p; draw(); return true; },
     markSaved: () => { for (const [n, p] of pairs) p.saved = n.data; marks(); return true; },
     light: (id) => { activeComment = id; draw(); return true; },
