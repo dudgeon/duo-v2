@@ -17,6 +17,8 @@ From then on, you give the director a request in your own words. For each piece 
 3. **Checks what comes back** against what you asked, and records what it verified in the task's progress.
 4. **Brings you only the decisions**: the choices that are really yours, not the bookkeeping.
 
+Workers report back to an inbox in the project, including what you settled with them directly, and the director's status flags reports it hasn't read and workers that have stalled.
+
 The director is marked in the project's session list. Its workers are normal sessions, linked to their tasks, so [what needs you](what-needs-you.md) works as it always does: a worker that stops to ask you something shows up there.
 
 The director is a convention, not a mode: Duo shows it and keeps its notes, and everything it does goes through the same `duo2` commands you can use yourself.

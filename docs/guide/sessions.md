@@ -24,9 +24,17 @@ Every Claude session can be shown two ways, and you switch with the **Terminal |
 
 If you'd rather read a session as a conversation, show it as **Chat**. Claude's replies show as formatted text with clickable links, the files it edits show as changes, and its questions and permission requests show as cards with buttons. It is still the same Claude Code underneath: your answers go to the terminal as the keys you'd press, nothing is ever answered for you, and anything chat mode doesn't recognise drops back to the terminal by itself. Click **Terminal** to go back. In the reply box, `/` lists Claude Code's commands, and `@` lists the project's files and folders as you type: pick one and it goes in as `@docs/plan.md`, so Claude reads it, as when you type `@` in the terminal. Chat mode needs Claude Code 2.1.152 or later.
 
+### Copy, Rewind and Fork
+
+Hover over a turn for its actions. **Copy** takes it as Markdown (a code block has its own Copy button too). **Rewind**, under your own messages, goes back to that point: Duo asks first whether to rewind the conversation only, or the files that turn changed as well. **Fork** opens a new session that carries on from there and leaves this one alone. Rewind and Fork wait until Claude finishes.
+
+### Side questions
+
+Type `/btw` and a question in the reply box to ask something on the side while Claude keeps working. The answer shows as a card where the reply box was; start typing to close it, and the **Side question · Show** line brings it back while Duo is running.
+
 ### When Duo shows the terminal by itself
 
-Sometimes a chat session turns into the terminal on its own, with a bar above it saying why and a **Back to Chat** button. That happens when Claude Code puts up something chat can't show: a sign-in, a command with its own screen (`/usage`, `/config`), or a dialog from a Claude Code version chat hasn't been checked with. Nothing is lost: it is the same session, and the terminal is where you answer. Back to Chat returns when you're done. Home's session opens in Chat too; Settings › Home opens in changes that.
+Sometimes a chat session turns into the terminal on its own, with a bar above it saying why and a **Back to Chat** button. That happens when Claude Code puts up something chat can't show: a sign-in, a command with its own screen (`/usage`, `/config`), or a dialog from a Claude Code version chat hasn't been checked with. Nothing is lost: it is the same session, and the terminal is where you answer. Back to Chat returns when you're done. The bar's **Debug** button opens a report of what Duo saw, which you can copy or save into the project to send with a bug report. If Claude Code's hooks are silent or turned off (by your organisation's settings, for instance), the bar says so. Home's session opens in Chat too; Settings › Home opens in changes that.
 
 ![A session in chat mode: your message, then Claude's reply with a table, a list and a code block, and the reply box below.](images/chat-mode.png)
 
@@ -34,6 +42,7 @@ Sometimes a chat session turns into the terminal on its own, with a bar above it
 
 ## Good to know
 
+- **Settings › Model for sessions** picks the model (Opus, Sonnet or Haiku) for the sessions Duo starts or resumes. Left alone, Claude Code chooses as usual.
 - Older sessions fold away under **Earlier**. Nothing is deleted unless you choose Delete Session….
 - Archive a session you're done with: it leaves the lists but stays searchable, under **Archived**.
 - A session can't run in two places. If it's open somewhere else (in Terminal, say), Duo tells you and offers to carry it on as a copy.
