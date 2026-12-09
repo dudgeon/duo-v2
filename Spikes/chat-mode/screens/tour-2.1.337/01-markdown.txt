@@ -1,0 +1,34 @@
+
+
+⚠ Using ANTHROPIC_API_KEY instead of your Anthropic profile
+  · to use the profile: unset ANTHROPIC_API_KEY, or turn off "Use custom API key" in /config
+
+❯ SCENARIO:md                                                                                       
+ 
+⏺ Results
+
+  Here is bold, italic, code and a link (https://example.com).
+
+  ┌─────┬───────┐
+  │ Col │ Value │
+  ├─────┼───────┤
+  │ a   │ 1     │
+  ├─────┼───────┤
+  │ b   │ 2     │
+  └─────┴───────┘
+
+  let x = 1     
+  print(x)
+
+  - one
+  - two
+    - nested
+
+  See /tmp/example.txt:12 for more.
+   
+✻ Brewed for 2s · done 10:31 PM
+                                                                                ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────
+❯  
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents

@@ -8,11 +8,11 @@ Fifteen projects in one list is a wall. And some of what you do never finishes: 
 
 ## In Duo
 
-Make a folder in [Home](home.md) for each area you own, and put its projects inside. Duo shows each one as a column on the map, labelled with the folder's name. There's nothing to set up: a folder that holds projects but isn't a project itself is a topic. Projects sitting directly in Home share the first, unlabelled column.
+Make a folder in [Home](home.md) for each area you own, and put its projects inside. On All projects, choose Board, then **Group › Folder**: Duo shows each topic as a column labelled with the folder's name. There's nothing to set up: a folder that holds projects but isn't a project itself is a topic. Projects sitting directly in Home share the first, unlabelled column.
 
 ```
 claude-home/                 ← Home
-├── HOME.md
+├── _HOME.md
 ├── q4-plan/                 ← a project directly in Home: first column
 ├── payments/                ← a topic: its own column
 │   ├── checkout/            ← a project
@@ -21,7 +21,7 @@ claude-home/                 ← Home
     └── onboarding/          ← a project
 ```
 
-*The map is your folders, drawn: Home first, a column per topic, a tile per project, then every other folder where you've used Claude.*
+*Grouped by folder, the Board is your folders, drawn: Home first, a column per topic, a tile per project, then every other folder where you've used Claude.*
 
 ## Good to know
 

@@ -71,6 +71,8 @@ const scenarios = {
   agent: () => [{ tool: 'Agent', input: { description: 'Look around', prompt: 'SUBAGENT: summarise the folder', subagent_type: 'general-purpose' } }],
   long: () => [{ text: Array.from({ length: 40 }, (_, i) => `Line ${i + 1} of a long answer.`).join('\n'), slow: true }],
   err: () => 'error',
+  // A request that fails for good, no retry (F-765).
+  err400: () => 'error400',
   // A question, Claude's long reply once it's answered, then a second long question with parentheses and a
   // semicolon (the work Mac's dialog-request-mismatch report, invented text).
   asktwice: () => scenarios.ask1(),
@@ -163,6 +165,7 @@ http.createServer((req, res) => {
     if (!req.url.startsWith('/v1/messages')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{}'); }
     if (req.url.includes('count_tokens')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"input_tokens":100}'); }
     const blocks = plan(body);
+    if (blocks === 'error400') { res.writeHead(400, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'Bad request (mock)' } })); }
     if (blocks === 'error') { res.writeHead(529, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ type: 'error', error: { type: 'overloaded_error', message: 'Overloaded (mock)' } })); }
     if (body.stream) return stream(res, blocks, body.model);
     res.writeHead(200, { 'content-type': 'application/json' });

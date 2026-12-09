@@ -52,6 +52,8 @@ You need a Mac with Apple silicon, macOS 26 or later, and [Claude Code](https://
 1. Download the newest `Duo-x.y.z.dmg` from [Releases](https://github.com/dudgeon/duo-v2/releases), open it, and drag Duo into Applications.
 2. Open Duo. Every Claude Code session on this Mac is already there.
 
+On a new install, a **Getting started with Duo** card sits at the top of All projects, with three optional steps. **Help › Getting Started** brings it back, and **Help › Explain** shows how each part of Duo works.
+
 **Have Legacy Duo?** Duo v2 installs as `Duo.app` too, so it replaces Legacy Duo's app. To keep both, rename the old one first (for example to `Duo Legacy.app`). See [Coming from Legacy Duo](docs/guide/coming-from-legacy-duo.md).
 
 ## Learn Duo

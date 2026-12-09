@@ -1,0 +1,34 @@
+ 
+
+✻ Worked for 2s · done 10:27 PM
+
+❯ /effort                                                                                           
+  ⎿  Set effort level to high (saved as your default for new sessions): Comprehensive implementation
+     with extensive testing and documentation
+
+❯ /model  
+  ⎿  Kept model as Haiku 5.5
+
+❯ SCENARIO:bash                                                                                     
+
+⏺ Running a command.
+
+  Did not run 1 call 
+  ⎿  $ echo hello > hello.txt && cat hello.txt
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ SCENARIO:ask                                                                                      
+
+⏺ I need one choice from you.
+
+⏺ Declined to answer Claude's questions:
+  ⎿  · Which colour should the button be? (Blue / Green / Grey)
+
+❯ SCENARIO:err400                                                                                   
+
+∷ API Error: 400 Bad request (mock)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+❯  
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts

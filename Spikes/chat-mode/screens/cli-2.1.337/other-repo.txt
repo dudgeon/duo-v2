@@ -1,0 +1,34 @@
+  ⎿  · Who is the primary audience for this vision, i.e. who must read it and feel pulled toward it?
+     (The leadership team / The engineers building it / Customers)
+     · What form should the options take? (A short memo each / One page with a table / Slides)
+     · Which subject should the vision centre on? (The product / The platform / The team)
+     · How far ahead should it look? (One year / Three years / Five years)
+
+❯ SCENARIO:askodd                                                                                   
+
+⏺ Declined to answer Claude's questions:
+  ⎿  · Which parser should we use for `config.toml`? Pick one; the choice is hard to undo. (`tomli` 
+     (Recommended) / serde — 日本語 ✅ / Roll our own)
+     
+❯ SCENARIO:otherrepo                                                                                
+     
+⏺ Looking at the other repo.
+
+  Status of the other repo
+  ⎿  $ git -C /tmp/other status --short
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Status of the other repo
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ git -C /tmp/other status --short
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don’t ask again for: git *
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend

@@ -1,0 +1,10 @@
+[
+{"wait":"for agents|for shortcuts","timeout":150},{"sleep":800},
+{"type":"SCENARIO:md"},{"key":"enter"},{"sleep":4000},
+{"type":"/effort"},{"sleep":600},{"key":"enter"},{"sleep":900},{"dump":"01-effort"},{"key":"right"},{"sleep":300},{"key":"enter"},{"sleep":1500},{"dump":"02-effort-confirm"},{"key":"esc"},{"sleep":1500},{"key":"esc"},{"sleep":800},
+{"type":"/model"},{"sleep":600},{"key":"enter"},{"sleep":1000},{"dump":"03-model"},{"key":"esc"},{"sleep":1000},
+{"type":"SCENARIO:bash"},{"key":"enter"},{"wait":"Do you want","timeout":100},{"sleep":600},{"dump":"04-bash"},{"key":"esc"},{"sleep":2500},
+{"type":"SCENARIO:ask"},{"key":"enter"},{"wait":"Which colour","timeout":100},{"sleep":600},{"dump":"05-ask"},{"key":"esc"},{"sleep":2500},
+{"type":"SCENARIO:err"},{"key":"enter"},{"sleep":5000},{"dump":"06-retrying"},{"key":"esc"},{"sleep":2500},{"type":"\u0015"},{"sleep":500},
+{"type":"SCENARIO:err400"},{"key":"enter"},{"sleep":5000},{"dump":"07-failed"}
+]

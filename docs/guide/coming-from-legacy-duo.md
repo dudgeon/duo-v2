@@ -26,8 +26,8 @@ Legacy Duo keeps working under its new name. (A distinct name for v2's app is lo
 |---|---|
 | The file navigator on the left | Each project's files, under its sessions |
 | Terminal tabs and resume pills | Each project's sessions, all listed and resumable; live terminals in the middle, or [chat mode](sessions.md#chat-mode) |
-| The project rail | The map on All projects |
-| Home and the Catch-up board | All projects: Needs you, Ready for review, and the map |
+| The project rail | The Board on All projects |
+| Home and the Catch-up board | All projects: Needs you, Ready for review, and the Board or List |
 | The "waiting on you" tab dot | The needs-you states, the toolbar chip, notifications |
 | The markdown editor | The editor, with Claude's additions highlighted and revertible, and table editing |
 | The Send → agent pill | Send to Claude (<kbd>⌘D</kbd>) from documents, pages, slides, files, sessions and projects |
@@ -37,9 +37,9 @@ Legacy Duo keeps working under its new name. (A distinct name for v2's app is lo
 
 ## Not in Duo v2, or not yet
 
-As of version 0.2.2.
+As of version 0.2.31.
 
-**Planned:** a version history you can browse and restore from; Claude's edits as suggestions you accept or reject; two documents side by side; more than one window.
+**Planned:** a version history you can browse and restore from.
 
 **Maybe later:** a JSON-aware editor (JSON opens as plain text today).
 
