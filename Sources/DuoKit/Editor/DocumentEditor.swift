@@ -98,9 +98,9 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
     var onStateChange: (() -> Void)?
     /// The buffer may have changed (a report from the page): split view's preview renders it 250 ms after typing pauses.
     var onBufferChange: (() -> Void)?
-    /// An outside change came in: "applied" (merged into the buffer), "same" or "conflict". A page being edited redraws (DL-353).
+    /// An outside change came in: "applied" (merged into the buffer), "same" or "conflict". A page being edited redraws (DL-354).
     var onOutsideChange: ((String) -> Void)?
-    /// Documents whose autosave is held while their page is edited (DL-353, Q-611), by `docID`: only Save, ⌘S and quit write them.
+    /// Documents whose autosave is held while their page is edited (DL-354, Q-611), by `docID`: only Save, ⌘S and quit write them.
     public var heldSaves: Set<String> = []
     public func isHeld(_ file: URL) -> Bool { heldSaves.contains(Self.docID(file)) }
     /// The text on disk as this editor last read or wrote it: what Discard goes back to.

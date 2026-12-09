@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The 24 bar over an HTML page (DL-353; html-edit-handoff/screens/option-a), on the formatting bar's pattern: at rest
+/// The 24 bar over an HTML page (DL-354; html-edit-handoff/screens/option-a), on the formatting bar's pattern: at rest
 /// Select Element, Comment and ✎ Edit; editing, "✎ Editing", then the count, Discard and Save, or Done when nothing
 /// has changed. Under 420 the count drops its word.
 struct HTMLPageBar: View {

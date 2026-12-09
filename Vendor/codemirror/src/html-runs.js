@@ -1,4 +1,4 @@
-// Where an HTML file's text is, so a word typed on the rendered page can be written at its own characters (DL-353).
+// Where an HTML file's text is, so a word typed on the rendered page can be written at its own characters (DL-354).
 // The page is never serialised back: Save writes the buffer, and a page edit changes only the run it is in.
 //
 // This is a tokenizer, not a parser: it follows the HTML standard's rules for where text ends (tags, comments,

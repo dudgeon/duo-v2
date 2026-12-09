@@ -137,7 +137,7 @@ struct DuoApp: App {
             let all = core.models.flatMap { $0.loadedEditors }   // every window's editors (DL-311)
             guard !all.isEmpty else { return done() }
             let once = Once()
-            // Pages being edited save first, whichever document their editor shows now (DL-353).
+            // Pages being edited save first, whichever document their editor shows now (DL-354).
             let pages = core.models.filter { !$0.pageEdits.isEmpty }
             for m in pages { m.savePageEditsForQuit {} }
             var pending = all.count

@@ -6687,7 +6687,7 @@ The harness's `editor-type:<text>` and `editor-compose:<word>` give the editor's
 - Not yet tested in WebKit: the claim follows the HTML parsing spec and was reasoned, not measured. The build's node tests (`html-runs.test.mjs`) and a WebKit check must confirm it, including CRLF files, `<pre>`, `<template>` and `<textarea>`.
 - Study: `docs/design/html-edit-study/` (board `save`).
 
-## F-765 Editing an HTML page: how the text map was built (DL-353, 2026-12-08)
+## F-766 Editing an HTML page: how the text map was built (DL-354, 2026-12-08)
 
 - The source's text runs come from a small tokenizer of Duo's own (`Vendor/codemirror/src/html-runs.js`), not lezer as the study said: it needed only tags, comments, raw-text elements and `<template>`, plus where each character reference sits.
 - A page's text node is paired with a source run only when the page shows exactly as many nodes with that parent tag and text as the file has. If a script adds or removes one, none of that text takes typing: Duo can't write to the wrong place, at the price of locking some text it could have paired.

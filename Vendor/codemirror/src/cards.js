@@ -149,7 +149,7 @@ export class Cards {
     field.addEventListener("input", () => { to.style.display = /@claude\b/i.test(field.value) ? "block" : "none"; this.relayout(); });
     const verbs = el("div", "duo-mg-verbs");
     const post = el("button", "duo-rv-btn", "Post"); post.type = "button"; post.dataset.op = "post";
-    // A page edited but not saved (DL-353): Claude reads the file, so Save and Post comes first.
+    // A page edited but not saved (DL-354): Claude reads the file, so Save and Post comes first.
     const unsaved = this.unsaved || 0;
     const save = unsaved ? el("button", "duo-rv-btn duo-mg-default", "Save and Post") : null;
     const note = unsaved ? el("div", "duo-mg-unsaved", `Your ${unsaved} unsaved change${unsaved === 1 ? " isn’t" : "s aren’t"} in the file Claude reads yet.`) : null;

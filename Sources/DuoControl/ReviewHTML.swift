@@ -1,6 +1,6 @@
 import Foundation
 
-// Review comments on an HTML page (DL-353, K2): the comment is DL-236's CriticMarkup inside an HTML comment, on its own
+// Review comments on an HTML page (DL-354, K2): the comment is DL-236's CriticMarkup inside an HTML comment, on its own
 // line just before the element it is about, so no browser ever shows it:
 //
 //     <!-- {>>@geoff 2026-12-08 #c1: @claude make this green<<} -->

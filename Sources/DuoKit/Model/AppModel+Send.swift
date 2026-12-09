@@ -270,7 +270,7 @@ extension AppModel {
         v.onChange = { [weak self, weak v] in
             guard let self else { return }
             self.pickerRevision += 1
-            // Comment was pressed with nothing picked: the element picked now gets it (DL-353).
+            // Comment was pressed with nothing picked: the element picked now gets it (DL-354).
             if self.commentOnPick, let v, v.picked != nil { self.commentOnPick = false; self.addPageComment() }
             else if let v, !v.picking { self.commentOnPick = false }
         }

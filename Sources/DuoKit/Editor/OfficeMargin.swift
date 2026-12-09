@@ -15,7 +15,7 @@ public final class OfficeMargin {
     public var commentsShown = true { didSet { if oldValue != commentsShown { if !commentsShown { cancelCompose() }; push() } } }
     /// "n closed · Show": closed threads drawn folded.
     public var showClosed = false { didSet { if oldValue != showClosed { push(); onShowClosed?(showClosed) } } }
-    /// A page keeps its width beside comments (DL-353's boards): always the gutter and popover.
+    /// A page keeps its width beside comments (DL-354's boards): always the gutter and popover.
     @ObservationIgnored public var alwaysNarrow = false
     private var marginWidth: CGFloat { alwaysNarrow ? min(paneWidth, 400) : paneWidth }
     /// Observed: the viewers' bars change under 420 (Review ⌄ in place of ‹ ›).
@@ -27,7 +27,7 @@ public final class OfficeMargin {
 
     /// What the host (the viewer) provides.
     @ObservationIgnored public var fileURL: () -> URL? = { nil }
-    /// Where the threads come from when the file isn't Word or PowerPoint (an HTML page's own comments, DL-353).
+    /// Where the threads come from when the file isn't Word or PowerPoint (an HTML page's own comments, DL-354).
     @ObservationIgnored public var readThreads: ((URL) -> [OfficeComments.Thread])?
     /// Where each thread's anchor is, in the page's coordinates: `[{ id, y }]`.
     @ObservationIgnored public var queryAnchors: (@escaping ([[String: Any]]) -> Void) -> Void = { $0([]) }

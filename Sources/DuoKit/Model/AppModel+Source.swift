@@ -43,7 +43,7 @@ extension AppModel {
             e.flush { apply() }
         } else {
             apply()
-            // Back to a page being edited: what was typed in the source shows on it (DL-353).
+            // Back to a page being edited: what was typed in the source shows on it (DL-354).
             if !on, let edit = shownPageEdit { syncPage(edit) }
         }
     }

@@ -1,6 +1,6 @@
 # Direct editing for HTML pages: handoff
 
-Status: **approved** (DL-353; Geoff, 2026-12-08: "A + K2"), built on `feature/html-direct-edit`.
+Status: **approved** (DL-354; Geoff, 2026-12-08: "A + K2"), built on `feature/html-direct-edit`.
 Source: `docs/design/html-edit-study/` (the study, all options) and its canvas, https://claude.ai/artifact/MgqtSVhKSa7mBifj3eZhLD. The boards here are the approved ones, copied as drawn: the words "study", "recommended" and the [P] marks are the study's, and what they draw is the target.
 
 ## Boards (`screens/`, 2x pictures in `screens/png/`)

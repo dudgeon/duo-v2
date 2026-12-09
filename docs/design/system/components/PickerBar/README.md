@@ -6,4 +6,4 @@ The bar under a web page while picking an element to send to Claude.
 
 **Works on** local HTML pages and browser tabs (allowed sites). Open for design (DB-13).
 
-**On a local HTML page (DL-353):** after a pick the bar leads with Add Comment (default), then Send to Claude, Send To ▸, Pick Another, Cancel, as a deck's does; the comment is kept in the file and shown in the review margin. The page bar over the page (`Project/HTMLPageBar.swift`) holds Select Element, Comment and Edit.
+**On a local HTML page (DL-354):** after a pick the bar leads with Add Comment (default), then Send to Claude, Send To ▸, Pick Another, Cancel, as a deck's does; the comment is kept in the file and shown in the review margin. The page bar over the page (`Project/HTMLPageBar.swift`) holds Select Element, Comment and Edit.

@@ -4,9 +4,9 @@ import DuoKit
 import Foundation
 import WebKit
 
-// DL-353: editing an HTML page on the page, and comments kept in the file.
+// DL-354: editing an HTML page on the page, and comments kept in the file.
 @MainActor func htmlEditChecks() throws {
-    print("html: comments kept in the page, and direct editing (DL-353)")
+    print("html: comments kept in the page, and direct editing (DL-354)")
     let page = """
     <!doctype html>
     <html><body>

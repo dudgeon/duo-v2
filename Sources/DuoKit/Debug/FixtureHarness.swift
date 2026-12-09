@@ -1346,7 +1346,7 @@ public enum FixtureHarness {
                 arguments: ["s": parts.count > 1 ? parts[1] : "a"], in: nil, in: .page, completionHandler: nil)
         case "send-html-selection": model.htmlSelectionPayload { if let p = $0 { model.send(p) } }
         case "html-pick": if parts.count > 1 { model.htmlViewer.pick(selector: parts[1]) }
-        // Direct editing (DL-353): page-edit, page-type:<selector>=><word>=><new> (as typed), page-hover:<selector>.
+        // Direct editing (DL-354): page-edit, page-type:<selector>=><word>=><new> (as typed), page-hover:<selector>.
         case "page-edit": model.togglePageEdit()
         case "page-comment": model.addPageComment()   // Add Comment on the picked element
         case "page-thread": if let o = model.htmlViewerIfLoaded?.office, parts.count > 1 { o.activeID = parts[1]; o.margin.activate(parts[1]); o.lightAnchor(parts[1]) }

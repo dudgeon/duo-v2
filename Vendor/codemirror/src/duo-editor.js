@@ -2657,7 +2657,7 @@ let formatBarOn = false;
 // Dictation into the document: { t0, first } while one runs. `breaksDictation` ends it when the user types or clicks.
 let dictating = null;
 
-// Direct editing of an HTML page (DL-353): the page is a view of this buffer. `htmlTable` is where each of the
+// Direct editing of an HTML page (DL-354): the page is a view of this buffer. `htmlTable` is where each of the
 // page's text runs is in it, moved along with every change, so a keystroke (or an undo) lands in its own run.
 let htmlTable = null;   // { id, shape, runs: [{ from, to, parent }] }
 const refBox = typeof document !== "undefined" ? document.createElement("textarea") : null;

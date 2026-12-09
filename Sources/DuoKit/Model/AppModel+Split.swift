@@ -116,7 +116,7 @@ extension AppModel {
             guard let self, let text, self.splitTabs[path] != nil else { return }
             switch t.kind {
             case .html:
-                // A page being edited is patched in place, never reloaded under the caret (DL-353).
+                // A page being edited is patched in place, never reloaded under the caret (DL-354).
                 if let edit = self.pageEdit(file) { return self.syncPage(edit) }
                 let root = Self.isOutsideFile(path) ? file.deletingLastPathComponent() : (self.projectFolder ?? file.deletingLastPathComponent())
                 self.htmlViewer.renderBuffer(text, file: file, root: root)

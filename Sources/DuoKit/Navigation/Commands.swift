@@ -75,8 +75,8 @@ public enum DuoCommand: String, CaseIterable, Sendable {
     case previewInSplitView // ⌥⌘P: View › Show Preview in Split View / Close Split View for the showing file (DL-277, amends DL-34)
     case toggleSource       // ⌥⌘U: View › Source: the Markdown or HTML document on screen as its highlighted source, and back (DL-346, amends DL-34)
     case previousSplitSide, nextSplitSide   // ⇧⌘[ and ⇧⌘]: View › Previous / Next Side of Split View (DL-277)
-    case editPage           // ⌥⌘E (a [P], Q-614): Edit › Edit Page: typing on the HTML page itself, and back (DL-353)
-    case discardPageEdits   // Edit › Discard Page Edits (DL-353); no chord
+    case editPage           // ⌥⌘E (a [P], Q-614): Edit › Edit Page: typing on the HTML page itself, and back (DL-354)
+    case discardPageEdits   // Edit › Discard Page Edits (DL-354); no chord
     case voiceInput         // ⇧⌘D: Edit › Start / Stop Voice Input (DL-261, amends DL-34): tap toggles, held past 0.3 s is hold-to-talk
 
     public var title: String {
@@ -192,7 +192,7 @@ public enum DuoCommand: String, CaseIterable, Sendable {
         case .closeWindow: KeyboardShortcut("w", modifiers: [.command, .shift])
         case .suggestEdits: KeyboardShortcut("e", modifiers: [.command, .shift])
         case .addComment: KeyboardShortcut("m", modifiers: [.command, .option])
-        case .editPage: KeyboardShortcut("e", modifiers: [.command, .option])   // DL-353; ⌥⌘E is a [P] (Q-614)
+        case .editPage: KeyboardShortcut("e", modifiers: [.command, .option])   // DL-354; ⌥⌘E is a [P] (Q-614)
         case .sendSelection: KeyboardShortcut("d", modifiers: .command)
         case .voiceInput: KeyboardShortcut("d", modifiers: [.command, .shift])
         case .link: KeyboardShortcut("k", modifiers: .command)  // DL-108

@@ -31,7 +31,7 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
     public var picked: SendFormat.Element?
     public var pickedViewRect: CGRect?
     public var picking = false
-    /// The file being edited on the page (DL-353): its reloads stop, and nothing navigates away.
+    /// The file being edited on the page (DL-354): its reloads stop, and nothing navigates away.
     public var editingFile: URL?
     /// The page's own file (or its buffer) finished loading.
     var onPageLoaded: ((URL) -> Void)?
@@ -39,7 +39,7 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
     var onEditMessage: ((String, [String: Any]) -> Void)?
     /// The pane's width, kept for a margin made after the pane was laid out.
     var paneWidth: CGFloat = 1000
-    /// The review margin beside a page with comments (DL-353 K2): Markdown's own cards. Made when first needed.
+    /// The review margin beside a page with comments (DL-354 K2): Markdown's own cards. Made when first needed.
     public private(set) var office: OfficeMargin?
     func useOffice() -> OfficeMargin {
         if let o = office { return o }
@@ -211,7 +211,7 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
     public override init() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
-        // Before the page's own scripts, so editing's capture listeners run first (DL-353).
+        // Before the page's own scripts, so editing's capture listeners run first (DL-354).
         config.userContentController.addUserScript(WKUserScript(source: HTMLEditScript.script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.addUserScript(WKUserScript(source: HTMLPicker.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         webView = HTMLPageWebView(frame: .zero, configuration: config)
@@ -364,7 +364,7 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
 
     public func webView(_ w: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
         guard let target = action.request.url else { return decisionHandler(.cancel) }
-        // Editing a page, nothing leaves it (DL-353): only Duo's own loads go through.
+        // Editing a page, nothing leaves it (DL-354): only Duo's own loads go through.
         if editingFile != nil, action.navigationType != .other { return decisionHandler(.cancel) }
         if target.isFileURL, (root.map { Self.inside(target, $0) } ?? false) || (url.map { target.resolvingSymlinksInPath() == $0.resolvingSymlinksInPath() } ?? false) {
             return decisionHandler(.allow)
@@ -524,7 +524,7 @@ final class ActionMenuItem: NSMenuItem {
     @objc private func fire() { handler() }
 }
 
-/// The page's web view: while it is edited, Edit › Undo and Redo are the buffer's (DL-353), never WebKit's.
+/// The page's web view: while it is edited, Edit › Undo and Redo are the buffer's (DL-354), never WebKit's.
 final class HTMLPageWebView: DuoWebView {
     weak var owner: HTMLViewer?
     @objc func undo(_ sender: Any?) { owner?.onEditMessage?("htmlUndo", ["redo": false]) }

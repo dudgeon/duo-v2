@@ -4,7 +4,7 @@ import DuoSearch
 import Observation
 import WebKit
 
-/// One page being edited on the page itself (DL-353, A): the document is the editor's buffer (View › Source's one
+/// One page being edited on the page itself (DL-354, A): the document is the editor's buffer (View › Source's one
 /// buffer), the page is a view of it, and nothing is written until Save, ⌘S or quit.
 @MainActor @Observable
 public final class PageEdit {
@@ -238,7 +238,7 @@ extension AppModel {
     /// Done: leaves with nothing to save.
     public func finishPageEdit(_ edit: PageEdit) { if !pageHasChanges(edit) { endPageEdit(edit) } }
 
-    /// A tab with held edits asks before it closes (DL-353). True when the close must wait for the answer.
+    /// A tab with held edits asks before it closes (DL-354). True when the close must wait for the answer.
     func askBeforeClosingEdited(_ path: String, then close: @escaping @MainActor () -> Void) -> Bool {
         guard Self.isHTMLPath(path), let file = liveFile(path) ?? keptFile(path), let edit = pageEdit(file) else { return false }
         guard pageHasChanges(edit) else { endPageEdit(edit); return false }

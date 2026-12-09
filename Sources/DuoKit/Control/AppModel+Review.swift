@@ -187,7 +187,7 @@ extension AppModel {
         }
     }
 
-    /// `duo2 comment add <page.html> --element <selector> <text>` (DL-353): the page showing says which element that is.
+    /// `duo2 comment add <page.html> --element <selector> <text>` (DL-354): the page showing says which element that is.
     private func pageCommentAdd(_ inv: Invocation, _ req: ControlRequest, url: URL, args: [String], _ done: @escaping @MainActor (Reply) -> Void) {
         guard let selector = inv.flags["element"], !selector.isEmpty, !args.isEmpty else { return done(.fail("usage on an HTML page: duo2 comment add <file> --element <selector> <text>")) }
         guard pageFile?.standardizedFileURL == url.standardizedFileURL, let v = htmlViewerIfLoaded else {

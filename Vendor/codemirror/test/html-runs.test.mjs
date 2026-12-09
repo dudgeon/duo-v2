@@ -1,4 +1,4 @@
-// Checks for src/html-runs.js without a browser (DL-353): where an HTML file's text is, and that a page edit
+// Checks for src/html-runs.js without a browser (DL-354): where an HTML file's text is, and that a page edit
 // changes only the characters typed (run by test/run.sh).
 import { textRuns, runChange, skeleton, elementStart, decodeRun } from "../src/html-runs.js";
 

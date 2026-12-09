@@ -202,7 +202,7 @@ public final class AppModel {
     /// Local HTML pages in the right pane (created on first use).
     @ObservationIgnored public lazy var htmlViewer: HTMLViewer = { let v = HTMLViewer(); htmlViewerIfLoaded = v; wireHTMLViewer(v); return v }()
     @ObservationIgnored public var htmlViewerIfLoaded: HTMLViewer?
-    /// Pages being edited on the page itself (DL-353), by the file's editor id.
+    /// Pages being edited on the page itself (DL-354), by the file's editor id.
     public var pageEdits: [String: PageEdit] = [:]
     /// Comment was pressed with nothing picked: the next element picked is commented on.
     @ObservationIgnored var commentOnPick = false

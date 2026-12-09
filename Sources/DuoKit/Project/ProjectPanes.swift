@@ -894,7 +894,7 @@ struct RightPane: View {
                !model.sourceDocuments.contains(file.standardizedFileURL.path),
                // An outside page reads from its own folder (DL-106); a project's from the project.
                let root = AppModel.isOutsideFile(path) ? file.deletingLastPathComponent() : model.projectFolder {
-                // Local HTML, live (DL-67): its own web view, with the page bar, editing on the page (DL-353) and the element picker.
+                // Local HTML, live (DL-67): its own web view, with the page bar, editing on the page (DL-354) and the element picker.
                 ZStack(alignment: .bottom) {
                     HTMLPagePane(file: file, root: root)
                         .onDisappear { model.htmlViewer.sleep() }
@@ -953,7 +953,7 @@ struct RightPane: View {
                     let title = ConsoleTabStrip.short(tab.title)
                     // A document waiting in conflict says so on its tab (S3-4).
                     let conflicted = !active && tab.isDocument && (model.liveFile(tab.id).map { model.editorIfLoaded?.keptInConflict($0) == true } ?? false)
-                    // Edits held on the page, not in the file yet (DL-353): the one document tab with an unsaved dot.
+                    // Edits held on the page, not in the file yet (DL-354): the one document tab with an unsaved dot.
                     let unsaved = tab.isDocument && AppModel.isHTMLPath(tab.id) && (model.liveFile(tab.id).flatMap { model.pageEdit($0) }.map { model.pageHasChanges($0) } ?? false)
                     let closeSlot = tab.isDocument ? DuoMetric.tabCloseSize + DuoMetric.tabCloseTitleGap : 0
                     let outside = AppModel.isOutsideFile(tab.id)
@@ -1259,7 +1259,7 @@ struct PickerBar: View {
     var body: some View {
         let _ = model.pickerRevision
         if let v = model.visiblePage, v.picking, v === model.htmlViewerIfLoaded, let e = v.picked {
-            // A local page's element: Add Comment first, as on a deck (DL-353, DL-284).
+            // A local page's element: Add Comment first, as on a deck (DL-354, DL-284).
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 4) {
                     Text(e.label).duoText(.bodyEmphasis)

@@ -216,7 +216,7 @@ extension Pptx.Zip {
     }
 }
 
-// Built outside this module for an HTML page's own comments (DL-353); in extensions, so the parsers keep the memberwise inits.
+// Built outside this module for an HTML page's own comments (DL-354); in extensions, so the parsers keep the memberwise inits.
 extension OfficeComments.Item {
     public static func of(id: String, author: String, date: String, text: String) -> Self { .init(id: id, author: author, date: date, text: text) }
 }

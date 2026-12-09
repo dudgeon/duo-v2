@@ -1,6 +1,6 @@
 # Direct editing for HTML pages: study
 
-Status: research and a design round, 2026-12-07, for `tasks/direct-editing-mode-for-html-pages.md`. Nothing here is decided. No build is in this branch. Geoff's pick becomes the next free DL (DL-353 on `origin/main` today); the director renumbers at merge.
+Status: research and a design round, 2026-12-07, for `tasks/direct-editing-mode-for-html-pages.md`. Nothing here is decided. No build is in this branch. Geoff's pick becomes the next free DL (DL-354 on `origin/main` today); the director renumbers at merge.
 
 - **Boards:** `screens/*.html`, with 2x pictures in `screens/png/` for reading on GitHub. Every new mark is a [P].
 - **Canvas:** https://claude.ai/artifact/MgqtSVhKSa7mBifj3eZhLD ("Duo · Direct editing for HTML"), the same boards on a Design canvas. It's private until it is shared from its Share menu. Its sources are in `canvas/`.
@@ -240,4 +240,4 @@ Only the characters that changed, never a serialised DOM (board: `screens/save.h
 - F-764: `docs/plan/findings.md` (the DOM keeps text exactly as written, which is what makes a text map possible).
 - Q-609 to Q-613, C-189: `docs/plan/concerns-and-questions.md`.
 - ENH-363: `docs/plan/enhancements.md`.
-- DL-353 is held for Geoff's pick. Numbers are from `origin/main` and every open branch on 2026-12-07; the director renumbers at merge.
+- DL-354 is held for Geoff's pick. Numbers are from `origin/main` and every open branch on 2026-12-07; the director renumbers at merge.

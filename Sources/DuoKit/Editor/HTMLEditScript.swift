@@ -1,4 +1,4 @@
-/// The script for direct editing on a local HTML page (DL-353), injected before the page's own scripts so its
+/// The script for direct editing on a local HTML page (DL-354), injected before the page's own scripts so its
 /// capture listeners run first. It never serialises the page: it pairs the DOM's text nodes with the file's text
 /// runs (from the editor's buffer), takes each keystroke itself, changes the node and posts the change to Duo,
 /// which writes it at that run's characters. Duo draws its outlines and underlines over the page (an overlay and

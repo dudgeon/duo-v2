@@ -3,7 +3,7 @@ import DuoControl
 import DuoSearch
 import Foundation
 
-// Comments on an HTML page (DL-353, K2): kept in the file as HTML comments holding DL-236's CriticMarkup
+// Comments on an HTML page (DL-354, K2): kept in the file as HTML comments holding DL-236's CriticMarkup
 // (`Review.addHTMLComment`), shown in the review margin the Word, PowerPoint and PDF viewers use (`OfficeMargin`),
 // with the element after each outlined. A comment that names @claude goes to a session when it is posted.
 extension AppModel {

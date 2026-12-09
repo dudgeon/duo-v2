@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Direct editing of an HTML page (DL-353): captures of the page bar at rest, editing with one change, a script's text
+# Direct editing of an HTML page (DL-354): captures of the page bar at rest, editing with one change, a script's text
 # under the pointer, the conflict bar and the close question, on a sample page. Isolated and in the background.
 #   scripts/check-html-edit.sh [out-dir]     (compare with docs/design/html-edit-handoff/screens/option-a.html, save.html)
 set -u
