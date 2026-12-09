@@ -202,6 +202,10 @@ public final class AppModel {
     /// Local HTML pages in the right pane (created on first use).
     @ObservationIgnored public lazy var htmlViewer: HTMLViewer = { let v = HTMLViewer(); htmlViewerIfLoaded = v; wireHTMLViewer(v); return v }()
     @ObservationIgnored public var htmlViewerIfLoaded: HTMLViewer?
+    /// Pages being edited on the page itself (DL-353), by the file's editor id.
+    public var pageEdits: [String: PageEdit] = [:]
+    /// Comment was pressed with nothing picked: the next element picked is commented on.
+    @ObservationIgnored var commentOnPick = false
     /// PowerPoint decks in the right pane (ENH-12, DL-125).
     @ObservationIgnored public lazy var deckViewer: DeckViewer = { let v = DeckViewer(); deckViewerIfLoaded = v; wireDeckViewer(v); return v }()
     @ObservationIgnored public var deckViewerIfLoaded: DeckViewer?

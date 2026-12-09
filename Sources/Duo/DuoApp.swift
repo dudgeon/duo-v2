@@ -137,9 +137,13 @@ struct DuoApp: App {
             let all = core.models.flatMap { $0.loadedEditors }   // every window's editors (DL-311)
             guard !all.isEmpty else { return done() }
             let once = Once()
+            // Pages being edited save first, whichever document their editor shows now (DL-353).
+            let pages = core.models.filter { !$0.pageEdits.isEmpty }
+            for m in pages { m.savePageEditsForQuit {} }
             var pending = all.count
             let finish: @MainActor () -> Void = { if !once.fired { once.fired = true; done() } }
-            for e in all { e.flush { pending -= 1; if pending == 0 { finish() } } }
+            let flushAll: @MainActor () -> Void = { for e in all { e.flush { pending -= 1; if pending == 0 { finish() } } } }
+            if pages.isEmpty { flushAll() } else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { MainActor.assumeIsolated { flushAll() } } }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { MainActor.assumeIsolated { finish() } }  // never hang a quit
         }
         NotificationCenter.default.addObserver(forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main) { _ in

@@ -38,11 +38,13 @@ extension AppModel {
             editorIfLoaded?.showSource(on)
             done?()
         }
-        if htmlFileOnScreen != nil, !on, let e = editorIfLoaded, e.url?.standardizedFileURL.path == path {
+        if htmlFileOnScreen != nil, !on, let e = editorIfLoaded, let u = e.url, u.standardizedFileURL.path == path, !e.isHeld(u) {
             // Back to the page: it reads the file, so what was typed is saved first.
             e.flush { apply() }
         } else {
             apply()
+            // Back to a page being edited: what was typed in the source shows on it (DL-353).
+            if !on, let edit = shownPageEdit { syncPage(edit) }
         }
     }
 

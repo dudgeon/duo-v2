@@ -855,8 +855,9 @@ extension AppModel {
             guard let a = inv[0].flatMap(Int.init), editorIfLoaded?.url != nil else { return done(.fail("usage: \(id.action.usage) (with a document showing)")) }
             editor.run("return duo.selectLines(a, b)", ["a": a, "b": inv[1].flatMap(Int.init) ?? a]) { _ in done(.ok("Selected.")) }
         case .docSave:
+            if let e = shownPageEdit { return savePageEdit(e, stay: true) { ok in done(ok ? .ok("Saved.") : .fail("couldn't save: the page is in conflict")) } }
             guard editorIfLoaded?.url != nil else { return done(.fail("no document is open")) }
-            editor.saveNow(); done(.ok("Saved."))
+            editor.saveNow(explicit: true); done(.ok("Saved."))
         case .docFormat:
             guard let f = inv[0], DuoCommand.allCases.contains(where: { $0.formatName == f }), editorIfLoaded?.url != nil else { return done(.fail("usage: \(id.action.usage)")) }
             editor.run("duo.exec(f); return 1", ["f": f]) { _ in done(.ok("Done.")) }
@@ -1012,6 +1013,32 @@ extension AppModel {
                 }
             }
             if let sel = inv[0] { v.describe(selector: sel, describe) } else { describe(v.picked, nil) }
+        case .htmlEdit:
+            let state: @MainActor () -> String = { [self] in
+                guard let e = shownPageEdit else { return "Viewing." }
+                let n = pageHasChanges(e) ? max(e.changes, 1) : 0
+                return "Editing, \(n) unsaved change\(n == 1 ? "" : "s")."
+            }
+            switch inv[0] {
+            case nil: done(.ok(state(), ["editing": shownPageEdit != nil, "changes": shownPageEdit?.changes ?? 0]))
+            case "on":
+                guard canEditPage else { return done(.fail("no HTML page is showing")) }
+                if shownPageEdit?.ready == true { return done(.ok(state())) }
+                startPageEdit { ok in done(ok ? .ok("Editing the page. `duo2 html text <selector> <text>` changes words; `duo2 doc save` writes them.") : .fail("couldn't edit this page")) }
+            case "off":
+                guard let e = shownPageEdit else { return done(.ok("Viewing.")) }
+                if !pageHasChanges(e) { finishPageEdit(e); return done(.ok("Viewing.")) }
+                savePageEdit(e, stay: false) { ok in done(ok ? .ok("Saved; viewing.") : .fail("couldn't save: the page is in conflict (`duo2 doc resolve mine|theirs` if the user asks)")) }
+            default: done(.fail("usage: \(id.action.usage)"))
+            }
+        case .htmlText:
+            guard let sel = inv[0] else { return done(.fail("usage: \(id.action.usage)")) }
+            pageText(selector: sel, set: inv[1] == nil ? nil : inv.positional.dropFirst().joined(separator: " ")) { text, why in
+                done(why.map { .fail($0) } ?? .ok(text ?? "", ["selector": sel, "text": text ?? ""]))
+            }
+        case .htmlDiscard:
+            guard let e = shownPageEdit else { return done(.fail("the page isn't being edited")) }
+            discardPageEdit(e) { ok in done(ok ? .ok("Discarded; viewing.") : .fail("couldn't discard: the page is in conflict")) }
         case .htmlSelection:
             htmlSelectionPayload { p in done(p.map { .ok($0) } ?? .fail("nothing is selected in the page")) }
 

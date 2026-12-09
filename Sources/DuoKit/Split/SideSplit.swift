@@ -201,7 +201,8 @@ struct SplitPreviewSide: View {
                 ZStack(alignment: .bottom) {
                     VStack(spacing: 0) {
                         HTMLNoticeBar(notice: model.htmlViewer.notice, action: { model.htmlViewer.noticeAction() })
-                        WebPreviewView(web: model.htmlViewer.webView)
+                        if let file = model.liveFile(path) { HTMLPageBar(file: file) }
+                        HTMLPageBody(web: WebPreviewView(web: model.htmlViewer.webView))
                     }
                     PickerBar()
                 }

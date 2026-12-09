@@ -118,7 +118,7 @@ extension EditorController {
     /// Whether `file` can move to another editor: not while this page holds unsaved text for it that a
     /// conflict or a removal kept (DL-77), which would be lost.
     func canRelease(_ file: URL) -> Bool {
-        if let u = url, DocumentHomes.key(u) == DocumentHomes.key(file) { return !(dirty && (conflict || removedOnDisk)) }
+        if let u = url, DocumentHomes.key(u) == DocumentHomes.key(file) { return !(dirty && (conflict || removedOnDisk || isHeld(u))) }
         return !keptInConflict(file)
     }
 

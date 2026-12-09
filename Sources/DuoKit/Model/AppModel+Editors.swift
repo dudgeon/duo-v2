@@ -9,6 +9,7 @@ extension AppModel {
         let set = EditorSet(homes: DocumentHomes()) { [weak self] ref in
             let e = EditorController()
             self?.wireEditor(e, ref: ref)
+            e.onOutsideChange = { [weak self, weak e] r in if let u = e?.url { self?.pageOutsideChange(u, r) } }
             return e
         }
         set.onActiveChange = { [weak self] in self?.editorRevision += 1 }

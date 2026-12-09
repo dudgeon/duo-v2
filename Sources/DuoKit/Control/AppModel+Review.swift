@@ -85,16 +85,19 @@ extension AppModel {
         if Self.isPdf(url), id != .suggestionList, id != .suggestionAccept, id != .suggestionReject {   // DL-335: a PDF's annotations
             return pdfReviewVerb(id, inv, author: reviewAuthor(inv, req), url: url, args: args, done)
         }
-        guard Self.markdownExtensions.contains(url.pathExtension.lowercased()) else { return done(.fail(Review.notMarkdownMessage(url.lastPathComponent))) }
+        let page = Review.isHTML(url.lastPathComponent)
+        if page, id == .commentAdd { return pageCommentAdd(inv, req, url: url, args: args, done) }
+        guard page || Self.markdownExtensions.contains(url.pathExtension.lowercased()) else { return done(.fail(Review.notMarkdownMessage(url.lastPathComponent))) }
         let name = displayPath(url)
         // The id verbs take it first; `comment add` takes its text after the path.
         let author = reviewAuthor(inv, req), today = Review.isoDay()
         reviewText(url) { [self] text in
             guard let text else { return done(.fail("can't read \(name)")) }
-            let parsed = Review.parse(text)
+            let parsed = page ? Review.parseHTML(text) : Review.parse(text)
             @MainActor func edit(_ make: () throws -> Review.Result, extra: [String: Any] = [:]) {
                 do {
-                    let r = try make()
+                    var r = try make()
+                    if page { r = try Review.editHTML(text) { _ in try make() } }
                     self.reviewWrite(url, old: text, new: r.text, plain: false, thread: true) { err in
                         if let err { return done(.fail(err)) }
                         done(.ok(r.summary + (self.isOpenInEditor(url) != nil ? " The user sees it in the editor; it autosaves." : ""), ["file": name, "id": r.id].merging(extra) { $1 }))
@@ -180,6 +183,23 @@ extension AppModel {
                     edit { try Review.resolve(in: text, id: sid, accept: accept) }
                 }
             default: done(.fail("not a review verb"))
+            }
+        }
+    }
+
+    /// `duo2 comment add <page.html> --element <selector> <text>` (DL-353): the page showing says which element that is.
+    private func pageCommentAdd(_ inv: Invocation, _ req: ControlRequest, url: URL, args: [String], _ done: @escaping @MainActor (Reply) -> Void) {
+        guard let selector = inv.flags["element"], !selector.isEmpty, !args.isEmpty else { return done(.fail("usage on an HTML page: duo2 comment add <file> --element <selector> <text>")) }
+        guard pageFile?.standardizedFileURL == url.standardizedFileURL, let v = htmlViewerIfLoaded else {
+            return done(.fail("open the page first (`duo2 doc open`): the selector is read from the page showing"))
+        }
+        v.webView.callAsyncJavaScript("return window.__duoEdit ? __duoEdit.anchorOf(s) : null", arguments: ["s": selector], in: nil, in: .page) { [self] r in
+            guard case .success(let value) = r, let a = value as? [String: Any], let tag = a["tag"] as? String,
+                  let index = a["index"] as? Int, let count = a["count"] as? Int else { return done(.fail("no element matches \(selector)")) }
+            let author = reviewAuthor(inv, req), body = args.joined(separator: " ")
+            writePage(url, { try Review.addHTMLComment(to: $0, tag: tag, index: index, count: count, author: author, date: Review.isoDay(), body: body) }) { r, why in
+                guard let r else { return done(.fail(why ?? "couldn't comment")) }
+                done(.ok(r.summary, ["file": self.displayPath(url), "id": r.id]))
             }
         }
     }

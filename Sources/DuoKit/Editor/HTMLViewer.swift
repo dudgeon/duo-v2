@@ -31,6 +31,20 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
     public var picked: SendFormat.Element?
     public var pickedViewRect: CGRect?
     public var picking = false
+    /// The file being edited on the page (DL-353): its reloads stop, and nothing navigates away.
+    public var editingFile: URL?
+    /// The page's own file (or its buffer) finished loading.
+    var onPageLoaded: ((URL) -> Void)?
+    /// Direct editing's messages from the page.
+    var onEditMessage: ((String, [String: Any]) -> Void)?
+    /// The review margin beside a page with comments (DL-353 K2): Markdown's own cards. Made when first needed.
+    public private(set) var office: OfficeMargin?
+    func useOffice() -> OfficeMargin {
+        if let o = office { return o }
+        let o = OfficeMargin(kind: "htmlMargin")
+        office = o
+        return o
+    }
     /// Called when picking state changes (the native bar shows and hides).
     public var onChange: (() -> Void)?
     /// A link to another site (not a file in the project): the model decides where it opens.
@@ -193,10 +207,13 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
     public override init() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        // Before the page's own scripts, so editing's capture listeners run first (DL-353).
+        config.userContentController.addUserScript(WKUserScript(source: HTMLEditScript.script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.addUserScript(WKUserScript(source: HTMLPicker.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-        webView = DuoWebView(frame: .zero, configuration: config)
+        webView = HTMLPageWebView(frame: .zero, configuration: config)
         webView.appearance = NSAppearance(named: .aqua)   // a page keeps its author's colours in dark too (DL-224)
         super.init()
+        (webView as? HTMLPageWebView)?.owner = self
         webView.configuration.userContentController.add(self, name: "duoPage")
         webView.navigationDelegate = self
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "duo-local-page-no-remote", encodedContentRuleList: Self.remoteBlockRules) { [weak self] list, error in
@@ -234,6 +251,7 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
         self.root = root
         picked = nil
         picking = false
+        editingFile = nil
         stamp = Self.newest(around: file)
         if notice.file != file { notice.kind = nil }
         notice.file = file
@@ -277,6 +295,7 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
     /// (the editor autosaves a second after typing, and the page then loads from disk again).
     public func renderBuffer(_ text: String, file: URL, root: URL) {
         if url?.standardizedFileURL != file.standardizedFileURL { url = file; self.root = root; picked = nil; picking = false }
+        editingFile = nil   // a new page in the view: editing starts again once it has loaded
         bufferText = text
         let load = { [weak self] in
             guard let self, self.rulesReady, self.bufferText == text else { return }
@@ -311,7 +330,7 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
             MainActor.assumeIsolated {
                 guard let self, let url = self.url, self.webView.window != nil else { return }
                 let now = Self.newest(around: url)
-                if now != self.stamp, !self.picking { self.stamp = now; self.reload() }
+                if now != self.stamp, !self.picking, self.editingFile == nil { self.stamp = now; self.reload() }
             }
         }.loose()
     }
@@ -327,7 +346,7 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
         guard dormant else { return }
         dormant = false
         startWatching()
-        if let url, Self.newest(around: url) != stamp, !picking { stamp = Self.newest(around: url); reload() }
+        if let url, Self.newest(around: url) != stamp, !picking, editingFile == nil { stamp = Self.newest(around: url); reload() }
     }
 
     static func newest(around file: URL) -> Date? {
@@ -341,6 +360,8 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
 
     public func webView(_ w: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
         guard let target = action.request.url else { return decisionHandler(.cancel) }
+        // Editing a page, nothing leaves it (DL-353): only Duo's own loads go through.
+        if editingFile != nil, action.navigationType != .other { return decisionHandler(.cancel) }
         if target.isFileURL, (root.map { Self.inside(target, $0) } ?? false) || (url.map { target.resolvingSymlinksInPath() == $0.resolvingSymlinksInPath() } ?? false) {
             return decisionHandler(.allow)
         }
@@ -382,7 +403,9 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
 
     /// Only the page's own file logs "loaded": a buffer's render (every pause while typing) and the blank don't.
     public func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
-        guard n != nil, n === fileNav else { return }
+        guard n != nil, n === fileNav || n === bufferNav, let shown = url else { return }
+        defer { onPageLoaded?(shown) }
+        guard n === fileNav else { return }
         let ms = loadStarted.map { Int(Date().timeIntervalSince($0) * 1000) } ?? 0
         DuoLog.write("html: loaded \(url?.path ?? "?") in \(ms) ms")
     }
@@ -415,7 +438,10 @@ public final class HTMLViewer: NSObject, WKScriptMessageHandler, WKNavigationDel
     public var pageURL: URL? { url }
     public var world: WKContentWorld { .page }
 
-    public func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) { handlePageMessage(message) }
+    public func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        if let body = message.body as? [String: Any], let kind = body["kind"] as? String, kind.hasPrefix("html") { onEditMessage?(kind, body); return }
+        handlePageMessage(message)
+    }
 
     static func element(_ d: [String: Any]) -> SendFormat.Element? {
         guard let data = try? JSONSerialization.data(withJSONObject: d) else { return nil }
@@ -492,6 +518,17 @@ final class ActionMenuItem: NSMenuItem {
     required init(coder: NSCoder) { fatalError("unused") }
 
     @objc private func fire() { handler() }
+}
+
+/// The page's web view: while it is edited, Edit › Undo and Redo are the buffer's (DL-353), never WebKit's.
+final class HTMLPageWebView: DuoWebView {
+    weak var owner: HTMLViewer?
+    @objc func undo(_ sender: Any?) { owner?.onEditMessage?("htmlUndo", ["redo": false]) }
+    @objc func redo(_ sender: Any?) { owner?.onEditMessage?("htmlUndo", ["redo": true]) }
+    override func responds(to aSelector: Selector!) -> Bool {
+        if aSelector == #selector(undo(_:)) || aSelector == #selector(redo(_:)) { return owner?.editingFile != nil }
+        return super.responds(to: aSelector)
+    }
 }
 
 /// The right pane's view of an HTML file, with the picker's bar when an element is frozen.

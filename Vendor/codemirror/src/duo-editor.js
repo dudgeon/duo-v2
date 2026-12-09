@@ -3,7 +3,7 @@
 // save writes back exactly what was read plus the user's edits (LR-30).
 import { EditorState, ChangeSet, StateField, StateEffect, RangeSetBuilder, Text, Compartment, Prec } from "@codemirror/state";
 import { EditorView, ViewPlugin, Decoration, WidgetType, keymap } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap, undo, undoDepth, insertNewlineAndIndent } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, undo, redo, undoDepth, insertNewlineAndIndent } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { html } from "@codemirror/lang-html";
 import { syntaxTree, syntaxHighlighting, HighlightStyle } from "@codemirror/language";
@@ -14,6 +14,7 @@ import { reviewCore, reviewDrawing, reviewSummary, setMarkup as setReviewMarkup,
 import { tailField, dictationTheme, phraseSpec, endSpec, breaksDictation, setTail } from "./dictation.js";
 import { renumberLists, renumberAfter, listIndentKeys } from "./lists.js";
 import { deckExtensions } from "./deck.js";
+import { textRuns, runChange, skeleton, decodeRun } from "./html-runs.js";
 import { search, searchKeymap, SearchQuery, setSearchQuery, getSearchQuery, findNext, findPrevious, openSearchPanel, closeSearchPanel, replaceNext } from "@codemirror/search";
 
 // ---------- live preview ----------
@@ -2286,6 +2287,9 @@ function extensions(readOnly) {
       EditorView.scrollMargins.of(() => (formatBarOn ? { top: FORMAT_BAR } : null)),
       EditorView.updateListener.of((u) => {
         if (stash) return;   // a preview: not the document
+        if (u.docChanged && htmlTable && htmlTable.id === shownId) {
+          for (const r of htmlTable.runs) { r.from = u.changes.mapPos(r.from, -1); r.to = Math.max(r.from, u.changes.mapPos(r.to, 1)); }
+        }
         if (dictating && u.transactions.some(breaksDictation)) { dictating = null; post("dictation", { op: "break" }); }
         if (u.selectionSet || u.docChanged) {
           // Never stringify the document per keystroke: 1.2 MB × every edit was 280 MB of garbage (F-34).
@@ -2653,7 +2657,47 @@ let formatBarOn = false;
 // Dictation into the document: { t0, first } while one runs. `breaksDictation` ends it when the user types or clicks.
 let dictating = null;
 
+// Direct editing of an HTML page (DL-353): the page is a view of this buffer. `htmlTable` is where each of the
+// page's text runs is in it, moved along with every change, so a keystroke (or an undo) lands in its own run.
+let htmlTable = null;   // { id, shape, runs: [{ from, to, parent }] }
+const refBox = typeof document !== "undefined" ? document.createElement("textarea") : null;
+const decodeRef = (ref) => { refBox.innerHTML = ref; return refBox.value; };
+const runText = (src, r) => decodeRun(src, r.from, r.to, decodeRef, r.parent === "pre" && src[r.from] === "\n").text;
+function htmlRuns(savedText) {
+  const src = view.state.doc.toString();
+  const runs = textRuns(src, decodeRef);
+  htmlTable = { id: shownId, shape: skeleton(src), runs: runs.map(({ from, to, parent }) => ({ from, to, parent })) };
+  const saved = savedText == null ? base : canon(savedText);
+  return { runs: runs.map(({ text, parent }) => ({ text, parent })), saved: textRuns(saved, decodeRef).map(({ text, parent }) => ({ text, parent })) };
+}
+// `ops`: [{ run, from, to, insert }] in the page's own characters, all in one undo step.
+function htmlEdit(ops) {
+  if (!htmlTable || htmlTable.id !== shownId || view.state.readOnly) return null;
+  const src = view.state.doc.toString();
+  const changes = [];
+  for (const op of ops) {
+    const r = htmlTable.runs[op.run];
+    if (!r) return null;
+    changes.push(runChange(src, r, op.from, op.to, op.insert, decodeRef));
+  }
+  view.dispatch({ changes, userEvent: "input.type" });
+  const now = view.state.doc.toString();
+  return { texts: ops.map((op) => [op.run, runText(now, htmlTable.runs[op.run])]) };
+}
+// The runs as they are now (after an undo, or typing in the source), or `redraw` when more than words changed.
+function htmlSync() {
+  if (!htmlTable || htmlTable.id !== shownId) return { redraw: true };
+  const src = view.state.doc.toString();
+  if (skeleton(src) !== htmlTable.shape) return { redraw: true };
+  return { texts: htmlTable.runs.map((r) => runText(src, r)) };
+}
+
 window.duo = {
+  htmlRuns,
+  htmlEdit,
+  htmlSync,
+  htmlEnd: () => { htmlTable = null; return true; },
+  redo: () => redo(view),
   setFormatBar: (on) => { formatBarOn = !!on; return true; },
   // Dictating (DL-266): dictBegin → dictTail(text)* / dictPhrase(text)* → dictEnd. Phrases land at the caret one change each,
   // stamped with the start time so the history joins them into one undo step.

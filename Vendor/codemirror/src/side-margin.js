@@ -94,6 +94,18 @@ class SideMargin extends Cards {
     send({ op: "post", text: text.trim() });
     this.composer = null; this.composerDom = null; this.sig = ""; this.schedule();
   }
+  saveAndPost(text) {
+    if (!this.composer || !text.trim()) return;
+    send({ op: "post", text: text.trim(), save: true });
+    this.composer = null; this.composerDom = null; this.sig = ""; this.schedule();
+  }
+  setUnsaved(n) {
+    if (this.unsaved === n) return;
+    this.unsaved = n;
+    const typed = this.composerField ? this.composerField.value : "";
+    this.composerDom = null; this.sig = ""; this.render();
+    if (this.composerField && typed) { this.composerField.value = typed; this.composerField.dispatchEvent(new Event("input")); }
+  }
   cancelCompose() { this.composer = null; this.composerDom = null; this.sig = ""; this.schedule(); send({ op: "cancel" }); }
   escaped() { send({ op: "escaped" }); }
   setActive(id) { super.setActive(id); send({ op: "active", id }); }
@@ -105,6 +117,7 @@ class SideMargin extends Cards {
 // instead of hiding it (board S1b; the Word, PowerPoint and PDF viewers all draw this page over their content).
 const style = document.createElement("style");
 style.textContent = toCss({ ...cardStyles, ...reviewColourStyles })
+  + "\n.duo-mg-unsaved { color: var(--duo-text2); font-size: 12px; line-height: 16px; margin: 4px 0; }\n.duo-mg-default { background: var(--duo-text) !important; color: var(--duo-pane) !important; border-color: var(--duo-text) !important; }"
   + "\nhtml, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }\n#root { position: relative; height: 100vh; overflow: hidden; }\n";
 document.head.append(style);
 const root = document.getElementById("root");
@@ -119,6 +132,7 @@ window.duoSideMargin = {
   activate: (id) => margin.activate(id),
   active: () => margin.active,
   composing: () => !!margin.composer,
+  setUnsaved: (n) => margin.setUnsaved(n),
   // For checks: the cards as laid out.
   dump: () => Array.from(margin.layer.querySelectorAll(".duo-mg-card,.duo-mg-marker,.duo-mg-foot")).map((e) => ({ id: e.dataset.thread || (e.dataset.composer ? "composer" : ""), text: e.textContent, top: e.offsetTop, left: e.offsetLeft, w: e.offsetWidth, h: e.offsetHeight })),
 };

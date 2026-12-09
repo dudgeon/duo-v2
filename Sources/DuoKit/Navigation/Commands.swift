@@ -75,6 +75,8 @@ public enum DuoCommand: String, CaseIterable, Sendable {
     case previewInSplitView // ⌥⌘P: View › Show Preview in Split View / Close Split View for the showing file (DL-277, amends DL-34)
     case toggleSource       // ⌥⌘U: View › Source: the Markdown or HTML document on screen as its highlighted source, and back (DL-346, amends DL-34)
     case previousSplitSide, nextSplitSide   // ⇧⌘[ and ⇧⌘]: View › Previous / Next Side of Split View (DL-277)
+    case editPage           // ⌥⌘E (a [P], Q-614): Edit › Edit Page: typing on the HTML page itself, and back (DL-353)
+    case discardPageEdits   // Edit › Discard Page Edits (DL-353); no chord
     case voiceInput         // ⇧⌘D: Edit › Start / Stop Voice Input (DL-261, amends DL-34): tap toggles, held past 0.3 s is hold-to-talk
 
     public var title: String {
@@ -158,6 +160,8 @@ public enum DuoCommand: String, CaseIterable, Sendable {
         case .voiceInput: "Voice Input"
         case .previewInSplitView: "Show Preview in Split View"
         case .toggleSource: "Source"
+        case .editPage: "Edit Page"
+        case .discardPageEdits: "Discard Page Edits"
         case .previousSplitSide: "Previous Side of Split View"
         case .nextSplitSide: "Next Side of Split View"
         }
@@ -188,6 +192,7 @@ public enum DuoCommand: String, CaseIterable, Sendable {
         case .closeWindow: KeyboardShortcut("w", modifiers: [.command, .shift])
         case .suggestEdits: KeyboardShortcut("e", modifiers: [.command, .shift])
         case .addComment: KeyboardShortcut("m", modifiers: [.command, .option])
+        case .editPage: KeyboardShortcut("e", modifiers: [.command, .option])   // DL-353; ⌥⌘E is a [P] (Q-614)
         case .sendSelection: KeyboardShortcut("d", modifiers: .command)
         case .voiceInput: KeyboardShortcut("d", modifiers: [.command, .shift])
         case .link: KeyboardShortcut("k", modifiers: .command)  // DL-108
@@ -195,7 +200,7 @@ public enum DuoCommand: String, CaseIterable, Sendable {
         case .revertChange, .revertAllChanges, .chooseHome, .newTask, .newDeck, .newProject, .newProjectFromGitHub, .code, .heading1, .heading2, .heading3,
              .task, .body, .quote, .bullet, .numbered, .codeBlock, .toggleFormatBar, .addProperties, .duo2Reference, .whatsNew, .reportIssue, .explainTasks, .explainModes, .explainProjects, .explainHome, .explainDirector, .gettingStarted, .duoGuide, .watchIntroFilm, .watchDirectorFilm, .tableInsert, .tableRowAbove, .tableRowBelow,
              .tableColumnBefore, .tableColumnAfter, .tableDeleteRow, .tableDeleteColumn, .tableAlignLeft, .tableAlignCenter,
-             .tableAlignRight, .showBoard, .showList: nil  // Show Board / Show List: Q-100
+             .tableAlignRight, .showBoard, .showList, .discardPageEdits: nil  // Show Board / Show List: Q-100
         case .nextPane, .previousPane: nil  // ⌥⌘→ / ⌥⌘← freed (DL-289)
         case .newBrowserTab: KeyboardShortcut("t", modifiers: [.command, .option])
         case .focusAddress: KeyboardShortcut("l", modifiers: .command)
@@ -237,6 +242,8 @@ public enum DuoCommand: String, CaseIterable, Sendable {
         case .closeSession: model.keyboardInRightPane ? model.closableRightTab != nil : model.visibleTerminal != nil
         case .previewInSplitView: model.canTogglePreviewInSplitView
         case .toggleSource: model.canToggleSource
+        case .editPage: model.canEditPage
+        case .discardPageEdits: model.shownPageEdit.map { model.pageHasChanges($0) } ?? false
         case .previousSplitSide, .nextSplitSide: model.showingSplit != nil
         case .newDeck: DeckFeature.enabled && model.terminalsMode == .live && model.projectFolder != nil
         case .newMarkdown, .newFolder: model.terminalsMode == .live && model.projectFolder != nil
@@ -259,7 +266,7 @@ public enum DuoCommand: String, CaseIterable, Sendable {
         case .revertChange: model.webFocus == .editor && (model.editorIfLoaded?.atClaudeChange ?? false)
         case .revertAllChanges: (model.editorIfLoaded?.claudeChanges ?? 0) > 0
         case .suggestEdits: model.terminalsMode == .live && model.showingMarkdownDocument
-        case .addComment: pdfCommentTarget(model) != nil || (model.terminalsMode == .live && model.showingMarkdownDocument)
+        case .addComment: pdfCommentTarget(model) != nil || (model.terminalsMode == .live && model.showingMarkdownDocument) || model.pageFile != nil
         case .printPage: model.visibleWebTab.map { $0.blocked == nil } ?? false
         case .zoomIn, .zoomOut, .actualSize:
             (model.webFocus == .html && model.visibleWebTab.map { $0.blocked == nil } == true) || pdfZoomTarget(model) != nil
@@ -318,6 +325,8 @@ public enum DuoCommand: String, CaseIterable, Sendable {
         case .toggleSidebar: model.toggleSidebarOrPeek()
         case .previewInSplitView: model.togglePreviewInSplitView()
         case .toggleSource: model.toggleSourceMode()
+        case .editPage: model.togglePageEdit()
+        case .discardPageEdits: if let e = model.shownPageEdit { model.discardPageEdit(e) }
         case .previousSplitSide, .nextSplitSide: model.stepSplitSide()
         case .closeSession:
             // In a split, ⌘W closes the active side (model state), never the console's session (F-479, F-495).
@@ -327,7 +336,7 @@ public enum DuoCommand: String, CaseIterable, Sendable {
         case .newMarkdown: model.newMarkdownFile(near: model.selectedFile)
         case .newDeck: model.showNewDeck()
         case .newFolder: model.newFolder(near: model.selectedFile)
-        case .save: model.editor.saveNow()
+        case .save: model.saveShown()
         case .toggleFormatBar: model.setFormatBarHidden(!model.formatBarHidden)
         case .newSlide: model.editor.newSlide()
         case .bold, .italic, .strikethrough, .code, .link, .heading1, .heading2, .heading3, .task, .body, .quote, .bullet, .numbered, .codeBlock, .addProperties, .tableInsert, .tableRowAbove,
@@ -359,7 +368,7 @@ public enum DuoCommand: String, CaseIterable, Sendable {
         case .revertChange: model.editor.revertAtCaret()
         case .revertAllChanges: model.editor.revertAll()
         case .suggestEdits: model.toggleSuggestEdits()
-        case .addComment: if let v = pdfCommentTarget(model) { model.composePdfComment(v) } else if model.webFocus != .editor, model.composeOfficeComment() { } else { model.editor.reviewAddComment() }
+        case .addComment: if model.pageFile != nil { model.addPageComment() } else if let v = pdfCommentTarget(model) { model.composePdfComment(v) } else if model.webFocus != .editor, model.composeOfficeComment() { } else { model.editor.reviewAddComment() }
         case .newShell: model.newShell()
         case .chooseHome: model.chooseHomeFolder()
         case .newBrowserTab: model.newBrowserTab()
@@ -492,6 +501,10 @@ public struct DuoCommands: Commands {
             Divider()
             item(.suggestEdits)
             item(.addComment)
+            Toggle(DuoCommand.editPage.title, isOn: Binding(get: { model.shownPageEdit != nil }, set: { _ in model.togglePageEdit() }))  // action: html edit
+                .keyboardShortcut(DuoCommand.editPage.shortcut)
+                .disabled(!DuoCommand.editPage.isEnabled(in: model))
+            item(.discardPageEdits)
         }
         // View (DL-108, m2): the items that aren't built (moving between
         // panes) are left out until they work; Enter Full Screen is the system's.

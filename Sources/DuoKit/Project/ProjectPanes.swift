@@ -894,14 +894,10 @@ struct RightPane: View {
                !model.sourceDocuments.contains(file.standardizedFileURL.path),
                // An outside page reads from its own folder (DL-106); a project's from the project.
                let root = AppModel.isOutsideFile(path) ? file.deletingLastPathComponent() : model.projectFolder {
-                // Local HTML, read-only and live (v1; DL-67): its own web view, with the element picker.
+                // Local HTML, live (DL-67): its own web view, with the page bar, editing on the page (DL-353) and the element picker.
                 ZStack(alignment: .bottom) {
-                    VStack(spacing: 0) {
-                        HTMLNoticeBar(notice: model.htmlViewer.notice, action: { model.htmlViewer.noticeAction() })
-                        HTMLViewerView(viewer: model.htmlViewer, file: file, root: root)
-                            .accessibilityIdentifier("video.right.document")   // on the page alone: the picker bar's buttons keep their own names
-                            .onDisappear { model.htmlViewer.sleep() }
-                    }
+                    HTMLPagePane(file: file, root: root)
+                        .onDisappear { model.htmlViewer.sleep() }
                     PickerBar()
                 }
             } else if let path = model.rightTab, AppModel.isDeck(path), let file = model.liveFile(path) {
@@ -1260,7 +1256,25 @@ struct PickerBar: View {
 
     var body: some View {
         let _ = model.pickerRevision
-        if let v = model.visiblePage, v.picking {
+        if let v = model.visiblePage, v.picking, v === model.htmlViewerIfLoaded, let e = v.picked {
+            // A local page's element: Add Comment first, as on a deck (DL-353, DL-284).
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 4) {
+                    Text(e.label).duoText(.bodyEmphasis)
+                    if !e.text.isEmpty { Text("· “\(String(e.text.prefix(60)))”").duoText(.body) }
+                }
+                .lineLimit(1).truncationMode(.tail)
+                PickerButtonRow(viewer: v, addComment: { model.addPageComment() })
+                if case .failure(let why) = model.sendTarget {
+                    Text("\(why.reason): use Send To.").duoText(.chatMeta).foregroundStyle(DuoColor.text2)
+                }
+            }
+            .padding(.vertical, DuoMetric.noticePaddingY)
+            .padding(.horizontal, DuoMetric.noticePaddingX)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DuoColor.ground)
+            .overlay(alignment: .top) { Rectangle().fill(DuoColor.rule).frame(height: DuoMetric.borderHairline) }
+        } else if let v = model.visiblePage, v.picking {
             VStack(alignment: .leading, spacing: 6) {
                 if let e = v.picked {
                     Text("<\(e.label)>").duoText(.mono).lineLimit(1).truncationMode(.middle)

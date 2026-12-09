@@ -137,6 +137,7 @@ extension AppModel {
         if let held = splitHolding(path), splitTabs[held.key]?.isDocPair == true { return closeDocPairSide(held.role, in: held.key) }
         guard let i = openDocuments.firstIndex(of: path) else { return }
         if path.hasPrefix("web:") { return closeWebTab(path) }
+        if askBeforeClosingEdited(path, then: { [weak self] in self?.closeDocument(path) }) { return }
         endSplit(path)   // the preview has no file of its own: closing the source closes the split (DL-275)
         // Save, then let go of the file: the editor kept it after its tab closed, so doc status
         // still said "open in Duo" and Claude's edits went into a buffer nobody could see (F-52).

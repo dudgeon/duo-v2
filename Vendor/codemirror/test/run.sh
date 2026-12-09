@@ -15,3 +15,6 @@ node "$out3"
 out4="${TMPDIR:-/tmp}/duo-dictation-test.cjs"
 ./node_modules/.bin/esbuild test/dictation.test.mjs --bundle --platform=node --format=cjs --outfile="$out4" --log-level=error
 node "$out4"
+out5="${TMPDIR:-/tmp}/duo-html-runs-test.cjs"
+./node_modules/.bin/esbuild test/html-runs.test.mjs --bundle --platform=node --format=cjs --outfile="$out5" --log-level=error
+node "$out5"

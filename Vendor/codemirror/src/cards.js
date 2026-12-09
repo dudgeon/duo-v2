@@ -149,14 +149,19 @@ export class Cards {
     field.addEventListener("input", () => { to.style.display = /@claude\b/i.test(field.value) ? "block" : "none"; this.relayout(); });
     const verbs = el("div", "duo-mg-verbs");
     const post = el("button", "duo-rv-btn", "Post"); post.type = "button"; post.dataset.op = "post";
+    // A page edited but not saved (DL-353): Claude reads the file, so Save and Post comes first.
+    const unsaved = this.unsaved || 0;
+    const save = unsaved ? el("button", "duo-rv-btn duo-mg-default", "Save and Post") : null;
+    const note = unsaved ? el("div", "duo-mg-unsaved", `Your ${unsaved} unsaved change${unsaved === 1 ? " isn’t" : "s aren’t"} in the file Claude reads yet.`) : null;
+    if (save) { save.type = "button"; save.dataset.op = "save-post"; save.addEventListener("click", (e) => { e.stopPropagation(); this.saveAndPost(field.value); }); }
     const cancel = el("button", "duo-rv-btn", "Cancel"); cancel.type = "button"; cancel.dataset.op = "cancel";
-    verbs.append(post, cancel);
+    verbs.append(...(save ? [save] : []), post, cancel);
     attachAtMenu(field, dom, () => field.dispatchEvent(new Event("input")), () => this.people());
     field.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.post(field.value); }
       if (e.key === "Escape") { e.preventDefault(); this.cancelCompose(); }
     });
-    dom.append(field, to, verbs);
+    dom.append(field, ...(note ? [note] : []), to, verbs);
     dom.dataset.composer = "1";
     this.composerField = field; this.composerDom = dom;
     // A comment asked for from a preview (R12) leaves the keyboard where it is: a click in the field takes it.

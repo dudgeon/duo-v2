@@ -215,3 +215,13 @@ extension Pptx.Zip {
         try self.init(tmp)
     }
 }
+
+// Built outside this module for an HTML page's own comments (DL-353); in extensions, so the parsers keep the memberwise inits.
+extension OfficeComments.Item {
+    public static func of(id: String, author: String, date: String, text: String) -> Self { .init(id: id, author: author, date: date, text: text) }
+}
+extension OfficeComments.Thread {
+    public static func of(id: String, anchor: String?, place: String, items: [OfficeComments.Item], resolved: Bool) -> Self {
+        .init(id: id, anchor: anchor, place: place, items: items, resolved: resolved)
+    }
+}

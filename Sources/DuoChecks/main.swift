@@ -846,6 +846,7 @@ func repoFixture() throws -> Fixture {
     try editorChordChecks()
     try docSafetyChecks()
     try htmlViewerBlankChecks()
+    try htmlEditChecks()
     try reviewChecks()
     try officeCommentChecks()
     try officeMarginChecks()

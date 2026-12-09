@@ -267,7 +267,15 @@ extension AppModel {
     }
 
     func wireHTMLViewer(_ v: HTMLViewer) {
-        v.onChange = { [weak self] in self?.pickerRevision += 1 }
+        v.onChange = { [weak self, weak v] in
+            guard let self else { return }
+            self.pickerRevision += 1
+            // Comment was pressed with nothing picked: the element picked now gets it (DL-353).
+            if self.commentOnPick, let v, v.picked != nil { self.commentOnPick = false; self.addPageComment() }
+            else if let v, !v.picking { self.commentOnPick = false }
+        }
+        v.onPageLoaded = { [weak self] f in self?.pageLoaded(f) }
+        v.onEditMessage = { [weak self] kind, body in self?.pageMessage(kind, body) }
         v.onLinkOut = { [weak self] u in self?.openLink(u.absoluteString) }
         v.webView.onFocusChange = { [weak self] on in
             guard let self else { return }
@@ -279,6 +287,8 @@ extension AppModel {
             if hasSelection || onImage {
                 items += self.sendMenuItems(hasSelection ? "Selection" : "Image") { done in self.htmlSelectionPayload(done) }
             }
+            let editing = self.shownPageEdit != nil
+            items.append(ActionMenuItem(editing ? "Done Editing" : "Edit Page") { self.togglePageEdit() })
             items.append(ActionMenuItem("Select Element") { v.startPicking() })
             items.append(ActionMenuItem("Reload Page") { v.reload() })
             return items

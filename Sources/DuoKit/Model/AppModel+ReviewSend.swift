@@ -62,7 +62,7 @@ extension AppModel {
     func reviewThread(_ url: URL, _ id: String, _ text: String) -> Review.Thread? {
         if Self.isOffice(url) { return (try? Self.officeReviewThreads(url))?.first { $0.id == id } }
         if Self.isPdf(url) { return (try? Self.pdfReviewThreads(url))?.first { $0.id == id } }
-        return Review.parse(text).thread(id)
+        return (Review.isHTML(url.lastPathComponent) ? Review.parseHTML(text) : Review.parse(text)).thread(id)
     }
 
     // MARK: Sending

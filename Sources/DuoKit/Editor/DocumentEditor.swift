@@ -98,6 +98,13 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
     var onStateChange: (() -> Void)?
     /// The buffer may have changed (a report from the page): split view's preview renders it 250 ms after typing pauses.
     var onBufferChange: (() -> Void)?
+    /// An outside change came in: "applied" (merged into the buffer), "same" or "conflict". A page being edited redraws (DL-353).
+    var onOutsideChange: ((String) -> Void)?
+    /// Documents whose autosave is held while their page is edited (DL-353, Q-611), by `docID`: only Save, ⌘S and quit write them.
+    public var heldSaves: Set<String> = []
+    public func isHeld(_ file: URL) -> Bool { heldSaves.contains(Self.docID(file)) }
+    /// The text on disk as this editor last read or wrote it: what Discard goes back to.
+    public var savedText: String? { String(data: diskBytes, encoding: .utf8) }
     /// Called once, after the first document is chosen (see `open`).
     var onFirstDocument: (() -> Void)?
     private var announcedFirstDocument = false
@@ -239,7 +246,7 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
         // Never a file that isn't text (C-26): the right pane shows it another way, and nothing
         // (a `duo2 doc` verb included) can load its bytes here as text.
         if FileKind.isBinary(file) { DuoLog.write("editor: not opening \(file.lastPathComponent): it isn't text"); return }
-        if let leaving = url, readOnlyReason == nil, dirty, !conflict, !removedOnDisk, !FileKind.isBinary(file),
+        if let leaving = url, readOnlyReason == nil, dirty, !conflict, !removedOnDisk, !isHeld(leaving), !FileKind.isBinary(file),
            let now = FileManager.default.contents(atPath: leaving.path), now != diskBytes {
             // An outside write the watcher hasn't delivered yet. Merge it into this document and
             // save before switching: the merge needs this document's text in the page, and
@@ -251,7 +258,7 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
             }
             return
         }
-        if let leaving = url, readOnlyReason == nil, dirty, conflict || removedOnDisk {
+        if let leaving = url, readOnlyReason == nil, dirty, conflict || removedOnDisk || isHeld(leaving) {
             // The page keeps its text, undo and caret under the file's id (duo.show below); what is
             // kept here is the base it was edited from, for the merge when it is shown again.
             kept[leaving] = ("", diskBytes, conflict)
@@ -294,7 +301,7 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
                 self.phase = .open
                 self.dirty = true
                 self.lastEvent = "kept mine"
-                self.saveNow { done?(true) }
+                if self.isHeld(file) { self.onOutsideChange?("applied"); done?(true) } else { self.saveNow { done?(true) } }
             }
         } else {
             webView.callAsyncJavaScript("return duo.text()", arguments: [:], in: nil, in: .page) { [weak self] r in
@@ -306,6 +313,7 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
                     self.phase = .open
                     self.dirty = false
                     self.lastEvent = "took theirs"
+                    self.onOutsideChange?("theirs")
                     done?(true)
                 }
             }
@@ -340,7 +348,7 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
     /// Saves now if it safely can (quit, closing the window). Calls back when done.
     public func flush(_ done: @escaping @MainActor () -> Void) {
         saveTask?.cancel()
-        saveNow(force: true, completion: done)
+        saveNow(force: true, explicit: true, completion: done)
     }
 
     private func load(_ file: URL) {
@@ -545,6 +553,7 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
         if dirty { onBufferChange?() }
         guard dirty else { return }
         lastTyped = Date()
+        if let u = url, isHeld(u) { saveTask?.cancel(); return }
         // Autosave a second after the last change (no "Save?" prompts; files are the truth).
         saveTask?.cancel()
         saveTask = Task { [weak self] in
@@ -560,8 +569,9 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
     /// `force`: compare the text with the file even if the editor hasn't reported unsaved changes
     /// yet (quit, closing a tab): the report trails fast typing, and a quit right after typing
     /// lost the last word (F-52).
-    public func saveNow(force: Bool = false, completion: (@MainActor () -> Void)? = nil) {
-        guard let file = url, readOnlyReason == nil else { completion?(); return }
+    /// `explicit`: the person (or `duo2 doc save`) asked, so a held document is written too.
+    public func saveNow(force: Bool = false, explicit: Bool = false, completion: (@MainActor () -> Void)? = nil) {
+        guard let file = url, readOnlyReason == nil, explicit || !isHeld(file) else { completion?(); return }
         switch phase {
         case .closed, .opening: completion?(); return   // nothing of this file is in the page yet
         case .conflict: lastEvent = "save paused: conflict"; completion?(); return
@@ -573,7 +583,7 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
             // An outside write the watcher hasn't delivered yet: merge first, then save.
             reconcile(file) { [weak self] in
                 guard let self, self.generation == gen, !self.conflict else { completion?(); return }
-                self.saveNow(completion: completion)
+                self.saveNow(explicit: explicit, completion: completion)
             }
             return
         }
@@ -591,7 +601,7 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
                 if stillOpen {
                     self.reconcile(file) { [weak self] in
                         guard let self, self.generation == gen, !self.conflict else { completion?(); return }
-                        self.saveNow(completion: completion)
+                        self.saveNow(explicit: explicit, completion: completion)
                     }
                 } else if data != baseline {
                     // Switched away while the text came back, and the file changed meanwhile:
@@ -772,6 +782,7 @@ public final class EditorController: NSObject, WKScriptMessageHandler, WKNavigat
                     if r == "same" || r == "applied" { self.dirty = r == "applied" ? self.dirty : false }
                 }
                 self.lastEvent = "outside change: \(r)"
+                self.onOutsideChange?(r)
             }
             then?()
         }

@@ -93,6 +93,8 @@ public final class PdfMargin: NSObject, WKScriptMessageHandler, WKNavigationDele
     }
     public func compose(y: CGFloat) { call("window.duoSideMargin && duoSideMargin.compose(\(Double(y)))") }
     public func moveComposer(y: CGFloat) { call("window.duoSideMargin && duoSideMargin.moveComposer(\(Double(y)))") }
+    /// Edits on the page beside it that aren't in the file yet (DL-353): the composer says so and offers Save and Post.
+    public func setUnsaved(_ n: Int) { call("window.duoSideMargin && duoSideMargin.setUnsaved(\(n))") }
     public func closeComposer() { call("window.duoSideMargin && duoSideMargin.closeComposer()") }
     public func activate(_ id: String?) { call("window.duoSideMargin && duoSideMargin.activate(\(id.map(Self.literal) ?? "null"))") }
 

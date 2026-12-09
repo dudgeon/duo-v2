@@ -24,6 +24,8 @@ public final class OfficeMargin {
 
     /// What the host (the viewer) provides.
     @ObservationIgnored public var fileURL: () -> URL? = { nil }
+    /// Where the threads come from when the file isn't Word or PowerPoint (an HTML page's own comments, DL-353).
+    @ObservationIgnored public var readThreads: ((URL) -> [OfficeComments.Thread])?
     /// Where each thread's anchor is, in the page's coordinates: `[{ id, y }]`.
     @ObservationIgnored public var queryAnchors: (@escaping ([[String: Any]]) -> Void) -> Void = { $0([]) }
     /// The selection a new comment would be on: its `--at` candidates (tried in order) and its y.
@@ -56,7 +58,7 @@ public final class OfficeMargin {
     /// Reads the file's threads again and tells the margin.
     public func refresh() {
         guard let u = fileURL() else { threads = []; push(); return }
-        threads = (try? OfficeComments.threads(u)) ?? []
+        threads = readThreads?(u) ?? (try? OfficeComments.threads(u)) ?? []
         threadsChanged(threads)
         push()
     }
