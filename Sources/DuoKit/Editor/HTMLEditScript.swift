@@ -93,8 +93,20 @@ enum HTMLEditScript {
       + `::highlight(duo-claude){background-color:${colors.claude}}`
       + (on ? `[contenteditable="true"]{outline:none;-webkit-user-modify:read-write}` : "");
   }
-  function box(el, css) {
+  // A block holding one line of text is outlined around its words, not its width (the board's heading); anything else by its box.
+  function rectOf(el) {
     const r = el.getBoundingClientRect();
+    const d = getComputedStyle(el).display;
+    if (d === "inline" || d === "inline-block" || d === "inline-flex" || d === "flex" || d === "grid" || d === "table") return r;
+    if (el.children.length) return r;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const lines = [...range.getClientRects()].filter((x) => x.width > 0);
+    if (lines.length !== 1) return r;
+    return lines[0];
+  }
+  function box(el, css) {
+    const r = rectOf(el);
     if (!r.width && !r.height) return null;
     const b = document.createElement("div");
     b.style.cssText = `position:fixed;box-sizing:border-box;left:${r.left - 3}px;top:${r.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border-radius:4px;${css}`;

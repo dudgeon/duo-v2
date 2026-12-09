@@ -1349,6 +1349,15 @@ public enum FixtureHarness {
         // Direct editing (DL-354): page-edit, page-type:<selector>=><word>=><new> (as typed), page-hover:<selector>.
         case "page-edit": model.togglePageEdit()
         case "page-comment": model.addPageComment()   // Add Comment on the picked element
+        case "page-compose-text":   // page-compose-text:<text>: typed into the composer (spaces as ~)
+            let t = (parts.count > 1 ? parts[1] : "").replacingOccurrences(of: "~", with: " ")
+            model.htmlViewerIfLoaded?.office?.margin.run("const f = document.querySelector('.duo-mg-field'); if (f) { f.value = \(PdfMargin.literal(t)); f.dispatchEvent(new Event('input')); }")
+        case "page-sent":   // page-sent:<thread>:<session name>:<status>: that thread shown as sent to a session at 14:02 (spaces as ~)
+            let f = (parts.count > 1 ? parts[1] : "").split(separator: ":").map(String.init)
+            if f.count > 2, let o = model.htmlViewerIfLoaded?.office {
+                let name = f[1].replacingOccurrences(of: "~", with: " "), status = f[2].replacingOccurrences(of: "~", with: " ")
+                o.margin.setDelivery([f[0]: ["state": "sent", "name": name, "status": status, "at": "14:02", "session": "x"]], ["name": name, "status": status, "session": "x"])
+            }
         case "page-thread": if let o = model.htmlViewerIfLoaded?.office, parts.count > 1 { o.activeID = parts[1]; o.margin.activate(parts[1]); o.lightAnchor(parts[1]) }
         case "page-type":
             let p = (parts.count > 1 ? parts[1] : "").components(separatedBy: "=>")

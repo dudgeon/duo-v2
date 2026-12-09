@@ -34,7 +34,11 @@ export class Cards {
       if (!m.narrow || open) this.layer.appendChild(c.dom);
       if (m.narrow) this.layer.appendChild(this.marker(t, open));
     }
-    if (this.composer) this.layer.appendChild(this.composerCard(m));
+    if (this.composer) {
+      this.layer.appendChild(this.composerCard(m));
+      // A page's gutter shows the comment being written as a marker too, in the active fill (DL-354's board).
+      if (m.narrow && this.pageStyle) { const mk = el("div", "duo-mg-marker duo-mg-marker-open", "1"); mk.dataset.pending = "1"; this.layer.appendChild(mk); }
+    }
     const closed = m.closedCount;
     this.foot = null;
     if (closed && !m.narrow) {
@@ -137,13 +141,13 @@ export class Cards {
     return p;
   }
   marker(t, open) {
-    const mk = el("div", "duo-mg-marker" + (open ? " duo-mg-marker-open" : ""), String(t.comments.filter((c) => !c.closing).length));
+    const mk = el("div", "duo-mg-marker" + (open ? " duo-mg-marker-open" : "") + (this.pageStyle ? " duo-mg-marker-page" : ""), String(t.comments.filter((c) => !c.closing).length));
     mk.dataset.thread = t.id; mk.dataset.marker = "1";
     return mk;
   }
   composerCard(m) {
     const dom = el("div", "duo-mg-card duo-mg-open duo-mg-composer");
-    dom.append(el("div", "duo-mg-line", person(this.reviewerName())));
+    if (!this.pageStyle) dom.append(el("div", "duo-mg-line", person(this.reviewerName())));   // a page's composer has no name line (the board)
     const field = el("textarea", "duo-mg-field"); field.rows = 2; field.placeholder = "Comment…";
     const to = el("div", "duo-mg-to"); to.style.display = "none"; to.append(el("div", "duo-mg-to-label", "To"), this.pill(null, null));
     field.addEventListener("input", () => { to.style.display = /@claude\b/i.test(field.value) ? "block" : "none"; this.relayout(); });
@@ -230,6 +234,8 @@ export class Cards {
         bottom = Math.max(bottom, tops[i] + shift + (d.offsetHeight || heights[i]));
       });
     }
+    const pend = this.layer.querySelector(".duo-mg-marker[data-pending]");
+    if (pend) { pend.style.top = (this.composerY() + 2) + "px"; pend.style.left = (W - GUTTER + 2) + "px"; }
     if (this.composerDom) {
       const y = this.composerY();
       const d = this.composerDom;
@@ -303,7 +309,9 @@ export const cardStyles = {
   ".duo-mg-foot": { position: "absolute", font: "12px/16px var(--duo-font-ui)", color: "var(--duo-text2)" },
   ".duo-mg-link": { textDecoration: "underline", color: "var(--duo-text)", cursor: "default" },
   ".duo-mg-marker": { position: "absolute", width: "20px", height: "16px", boxSizing: "border-box", border: "1px solid var(--duo-rule)", borderRadius: "4px", backgroundColor: "var(--duo-pane)", color: "var(--duo-text2)", font: "10px/14px var(--duo-font-ui)", textAlign: "center", cursor: "default" },
+  ".duo-mg-marker-page": { backgroundColor: "var(--duo-comment-highlight)", border: "1px solid var(--duo-comment-highlight-active)", color: "var(--duo-text)" },
   ".duo-mg-marker-open": { backgroundColor: "var(--duo-selected)", border: "1.5px solid var(--duo-text)" },
+  ".duo-mg-marker-page.duo-mg-marker-open, .duo-mg-marker[data-pending]": { backgroundColor: "var(--duo-comment-highlight-active)", border: "1px solid var(--duo-comment-highlight-active)", color: "var(--duo-text)" },
   ".duo-mg-status": { color: "var(--duo-text2)", font: "11px/16px var(--duo-font-ui)", marginTop: "4px", display: "flex", alignItems: "center", gap: "6px" },
   ".duo-mg-glyph": { display: "inline-block", flex: "none", width: "10px", height: "10px", boxSizing: "border-box" },
   ".duo-mg-dash": { height: "1.6px", backgroundColor: "var(--duo-text2)", borderRadius: "1px", alignSelf: "center" },

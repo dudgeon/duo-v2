@@ -77,6 +77,7 @@ class SideMargin extends Cards {
     return out;
   }
   reviewerName() { return this.state.reviewer; }
+  get pageStyle() { return !!this.state.page; }
   emit(a) { send(a); }
   people() {
     let at = 0;

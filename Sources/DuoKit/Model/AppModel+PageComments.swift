@@ -76,7 +76,9 @@ extension AppModel {
             o.querySelection = { done in done(OfficeMargin.Selection(at: [tag, "\(index)", "\(count)"], y: y, text: a["text"] as? String ?? "")) }
             o.compose { [self] ok in
                 guard ok else { return }
+                pageComposing = true
                 lightComposing(selector)
+                pickerRevision += 1   // the bar's Comment shows pressed while the composer is open
                 pushPageReviewState()
                 noteUnsavedInComposer()
             }
@@ -134,7 +136,9 @@ extension AppModel {
             let text = (body["text"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return }
             o.composed()
+            pageComposing = false
             lightComposing(nil)
+            pickerRevision += 1
             let tag = c.at[0]
             let claude = Self.namesClaude(text)
             let edit = pageEdit(file)
@@ -155,7 +159,7 @@ extension AppModel {
                 // @claude reads the file, not the buffer: its comment goes to disk, and the editor merges it in.
                 writePage(file, disk: claude && (unsaved || edit != nil), add, done: sent)
             }
-        case "cancel": o.cancelCompose(); lightComposing(nil)
+        case "cancel": o.cancelCompose(); pageComposing = false; lightComposing(nil); pickerRevision += 1
         case "reply":
             guard let id, let text = body["text"] as? String, !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
             let claude = Self.namesClaude(text)

@@ -28,7 +28,7 @@ struct HTMLPageBar: View {
                 glyph("page-select", "viewfinder", help: "Select Element", on: model.htmlViewerIfLoaded?.picking == true) {   // action: html pick
                     if model.htmlViewerIfLoaded?.picking == true { model.htmlViewerIfLoaded?.stopPicking() } else { model.htmlViewer.startPicking() }
                 }
-                glyph("page-comment", "text.bubble", help: "Add Comment ⌥⌘M", on: model.htmlViewerIfLoaded?.office?.composing != nil) {   // action: comment add
+                glyph("page-comment", "text.bubble", help: "Add Comment ⌥⌘M", on: model.pageComposing) {   // action: comment add
                     model.addPageComment()
                 }
                 Spacer(minLength: 4)

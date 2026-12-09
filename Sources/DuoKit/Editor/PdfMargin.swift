@@ -77,16 +77,18 @@ public final class PdfMargin: NSObject, WKScriptMessageHandler, WKNavigationDele
         if ready { webView.evaluateJavaScript(js, completionHandler: nil) } else { queued.append(js) }
     }
 
-    private static func literal(_ v: Any) -> String {
+    public static func literal(_ v: Any) -> String {
         guard JSONSerialization.isValidJSONObject([v]), let d = try? JSONSerialization.data(withJSONObject: [v]), let s = String(data: d, encoding: .utf8) else { return "null" }
         return String(s.dropFirst().dropLast())
     }
 
     /// The threads (see `PdfViewer.marginThreads`), the pane's width and who is commenting.
-    public func setState(threads: [[String: Any]], paneWidth: CGFloat, showClosed: Bool, reviewer: String) {
-        let s: [String: Any] = ["threads": threads, "paneWidth": Double(paneWidth), "showClosed": showClosed, "reviewer": reviewer]
+    public func setState(threads: [[String: Any]], paneWidth: CGFloat, showClosed: Bool, reviewer: String, page: Bool = false) {
+        let s: [String: Any] = ["threads": threads, "paneWidth": Double(paneWidth), "showClosed": showClosed, "reviewer": reviewer, "page": page]
         call("window.duoSideMargin && duoSideMargin.setState(\(Self.literal(s)))")
     }
+    /// Runs script in the margin page (checks and captures).
+    public func run(_ js: String) { call(js) }
     public func setScroll(_ y: CGFloat) { call("window.duoSideMargin && duoSideMargin.setScroll(\(Double(y)))") }
     public func setDelivery(_ map: [String: Any], _ def: [String: Any]) {
         call("window.duoSideMargin && duoSideMargin.setDelivery(\(Self.literal(map)), \(Self.literal(def)))")

@@ -29,14 +29,15 @@ ol{padding-left:20px;margin:0} .status{margin-top:18px;background:#eef6f3;border
   <ol><li>Pick the order.</li><li>Choose full or partial.</li><li>We email the receipt.</li></ol>
   <div class="status" id="status"></div>
 </main>
-<script>document.getElementById("status").textContent = "● All systems normal · updated 2 min ago"</script>
+<script>document.getElementById("status").innerHTML = '<span style="color:#1f7a5a">●</span> All systems normal · updated 2 min ago'</script>
 </body></html>
 HTML
 }
 f=$tmp/ws/payments/refunds-api-spec/refunds.html
 open="open:refunds-api-spec,wait:2,doc:refunds.html,wait:3,right-width:460,wait:1"
 type="page-edit,wait:3,page-type:p=>three=>two,wait:2"
-run() {   # name actions
+run() {   # name actions (ONLY=<name> runs just that one)
+  [[ -z ${ONLY:-} || $1 == $ONLY ]] || return 0
   page
   DUO_TIMEOUT=60 scripts/run-live.sh $tmp/ws $out/$1.png "$open,$2" $out/$1.log
 }
@@ -46,10 +47,10 @@ run script "page-edit,wait:3,page-hover:#status,wait:2"
 run conflict "$type,disk-write:three working days=>five working days,wait:4"
 run close "$type,close-doc:refunds.html,wait:2"
 run picked "html-pick:a.cta,wait:2"
-run composing "$type,html-pick:a.cta,wait:1,page-comment,wait:3"
+run composing "$type,html-pick:a.cta,wait:1,page-comment,wait:2,page-compose-text:@claude~make~this~the~green~from~the~logo~and~say~“Request~a~refund”,wait:2"
 # A thread already in the file, opened.
 page_plain=$functions[page]
-page() { eval "$page_plain"; python3 -c 'import sys; p=sys.argv[1]; s=open(p).read(); open(p,"w").write(s.replace("  <a class=", "  <!-- {>>@geoff 2026-12-08 #c1: @claude make this the green from the logo<<} -->\n  <a class=", 1))' $f; }
-run thread "wait:2,page-thread:c1,wait:2"
+page() { eval "$page_plain"; python3 -c 'import sys; p=sys.argv[1]; s=open(p).read(); open(p,"w").write(s.replace("  <a class=", "  <!-- {>>@geoff 2026-12-08 #c1: @claude make this the green from the logo, and say “Request a refund”<<} -->\n  <a class=", 1))' $f; }
+run thread "wait:2,page-thread:c1,wait:1,page-sent:c1:Pricing~page:working,wait:2"
 grep -h "page-type\|disk-write\|html edit" $out/*.log
 rm -rf $tmp

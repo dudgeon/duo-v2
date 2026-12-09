@@ -90,14 +90,14 @@ public final class OfficeMargin {
         pushPending = false
         let live = commentsShown
         guard live, !threads.isEmpty || composing != nil else {
-            margin.setState(threads: [], paneWidth: marginWidth, showClosed: showClosed, reviewer: Review.signatureName(reviewer)); return
+            margin.setState(threads: [], paneWidth: marginWidth, showClosed: showClosed, reviewer: Review.signatureName(reviewer), page: margin.kind == "htmlMargin"); return
         }
         queryAnchors { [weak self] anchors in
             guard let self else { return }
             var y: [String: Double] = [:]
             for a in anchors { if let id = a["id"] as? String, let v = a["y"] as? Double { y[id] = v } }
             self.lastY = y
-            self.margin.setState(threads: self.marginThreads(y), paneWidth: self.marginWidth, showClosed: self.showClosed, reviewer: Review.signatureName(self.reviewer))
+            self.margin.setState(threads: self.marginThreads(y), paneWidth: self.marginWidth, showClosed: self.showClosed, reviewer: Review.signatureName(self.reviewer), page: self.margin.kind == "htmlMargin")
             self.margin.setScroll(CGFloat(self.scrollTop))
             if let c = self.composing { self.margin.moveComposer(y: CGFloat(c.y)) }
             if let id = self.pendingActive, y[id] != nil, self.threads.contains(where: { $0.id == id }) {

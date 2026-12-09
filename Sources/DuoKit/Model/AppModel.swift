@@ -206,6 +206,8 @@ public final class AppModel {
     public var pageEdits: [String: PageEdit] = [:]
     /// Comment was pressed with nothing picked: the next element picked is commented on.
     @ObservationIgnored var commentOnPick = false
+    /// A comment is being written on the page: the page bar's Comment shows pressed.
+    public var pageComposing = false
     /// PowerPoint decks in the right pane (ENH-12, DL-125).
     @ObservationIgnored public lazy var deckViewer: DeckViewer = { let v = DeckViewer(); deckViewerIfLoaded = v; wireDeckViewer(v); return v }()
     @ObservationIgnored public var deckViewerIfLoaded: DeckViewer?
