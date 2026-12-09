@@ -1,0 +1,40 @@
+    - nested
+
+  See /tmp/example.txt:12 for more.
+ 
+✻ Cogitated for 2s · done 10:28 PM
+
+❯ /effort                                       
+  ⎿  Set effort level to high (saved as your
+     default for new sessions): Comprehensive
+     implementation with extensive testing and
+     documentation
+
+❯ /model 
+  ⎿  Kept model as Haiku 5.5
+
+❯ SCENARIO:bash                                 
+
+⏺ Running a command.
+
+⏺ Writing and read a file
+  ⎿  $ echo hello > hello.txt && cat hello.txt
+     
+────────────────────────────────────────────────
+ Bash command
+ Write and read a file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ echo hello > hello.txt && cat hello.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and always allow access to
+      /private/tmp/cs337-extra/scratch/ws from
+      this project
+   3. Yes, and switch to auto mode · auto mode 
+      handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend

@@ -1,0 +1,40 @@
+
+  See /tmp/example.txt:12 for more.
+  
+✻ Cogitated for 2s · done 10:28 PM
+  
+❯ /effort                                       
+  ⎿  Set effort level to high (saved as your
+     default for new sessions): Comprehensive
+     implementation with extensive testing and
+     documentation
+
+❯ /model 
+  ⎿  Kept model as Haiku 5.5
+
+❯ SCENARIO:bash                                 
+     
+⏺ Running a command.
+
+  Did not run 1 call 
+  ⎿  $ echo hello > hello.txt && cat hello.txt
+  ⎿  Interrupted · What should Claude do instea…
+
+❯ SCENARIO:ask                                  
+
+⏺ I need one choice from you.
+
+⏺ Declined to answer Claude's questions:
+  ⎿  · Which colour should the button be? (Blue 
+     / Green / Grey)
+
+❯ SCENARIO:err                                  
+
+✻ 529 Overloa… · retrying in 4s · attempt 4/10
+  ⎿  If it persists, check your inference 
+     gateway (127.0.0.1:8765).
+
+────────────────────────────────────────────────
+❯  
+────────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt

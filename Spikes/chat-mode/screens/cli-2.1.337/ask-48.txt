@@ -1,0 +1,40 @@
+
+✻ Cogitated for 2s · done 10:28 PM
+  
+❯ /effort                                       
+  ⎿  Set effort level to high (saved as your
+     default for new sessions): Comprehensive
+     implementation with extensive testing and
+     documentation
+
+❯ /model 
+  ⎿  Kept model as Haiku 5.5
+
+❯ SCENARIO:bash                                 
+
+⏺ Running a command.
+     
+  Did not run 1 call 
+  ⎿  $ echo hello > hello.txt && cat hello.txt
+  ⎿  Interrupted · What should Claude do instea…
+
+❯ SCENARIO:ask                                  
+
+⏺ I need one choice from you.
+────────────────────────────────────────────────
+ ☐ Colour 
+  
+Which colour should the button be?
+
+❯ 1. Blue
+     Matches the brand
+  2. Green
+     Reads as go
+  3. Grey
+     Quiet
+  4. Type something.
+────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · ↑/↓ to navigate · Esc to 
+cancel

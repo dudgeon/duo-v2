@@ -29,7 +29,7 @@ mock=$!
 sleep 0.5
 label="Trust Folder"; [[ $answer == no ]] && label="Don’t Trust"
 png=$out/$answer.png; rm -f $png
-then="wait:8,chat:on,wait:3,chat-state,answer:$label,wait:6,chat-state"
+then="wait:2,home,wait:2,new,wait:8,chat:on,wait:3,chat-state,answer:$label,wait:6,chat-state"
 err=$out/stderr-$answer.txt
 env -u DUO_SUPPORT_DIR -u DUO_SOCKET -u DUO_TOKEN -u DUO_SIGNAL -u DUO_AUTOCONFIRM DUO_SUPPORT_DIR=$fx/sup CLAUDE_CONFIG_DIR=$fx/cfg \
   ANTHROPIC_BASE_URL=http://127.0.0.1:$port ANTHROPIC_API_KEY=sk-ant-mock-key-0000000000000000000 DISABLE_AUTOUPDATER=1 \

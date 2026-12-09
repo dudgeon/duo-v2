@@ -35,7 +35,9 @@ public struct ChatSignatures: Sendable, Equatable {
     public var trustNo = "No, exit"
     public var trustFooter = #"^\s*Enter to confirm · Esc to cancel"#
     public var reviewTitle = #"^Review your answers"#
+    /// 2.1.337 drops the question: the page is its title, the answers and `1. Submit answers` (F-765).
     public var reviewQuestion = #"Ready to submit your answers\?"#
+    public var reviewSubmit = #"^\s*(?:❯\s*)?1\.\sSubmit answers\s*$"#
     public var questionNav = #"^Enter to select · "#
     public var busy = #"esc to interrupt"#
     public var modePlan = #"plan mode on"#
@@ -43,12 +45,12 @@ public struct ChatSignatures: Sendable, Equatable {
     public var modeManual = #"manual mode on"#
     public var modeAuto = #"auto mode on"#
     public var modeBypass = #"bypass permissions on"#
-    /// The spinner line above the input box: `✻ Sautéed for 2s`, `✻ 529 Overloaded · Retrying …`.
+    /// The spinner line above the input box: `✻ Sautéed for 2s`, `✻ 529 Overloaded · Retrying …` (`retrying` from 2.1.337, F-765).
     public var status = #"^[✻✽✶✳✢·*] \S"#
     /// A spinner still going: its verb ends in an ellipsis (`✻ Moseying… (12s · ↓ 102 tokens)`, `· Leavening… (1s · thinking)`),
     /// or the retry line. A finished one reads `✻ Cooked for 48s · done 8:49 AM`. The footer's `esc to interrupt` is cut short
     /// under about 58 columns (`· esc …`, both 2.1.284 and 2.1.316), so this is the busy sign a narrow pane still has (F-539).
-    public var spinnerActive = #"^[✻✽✶✳✢·*] (?:\p{L}[\p{L}'’-]*…|.*Retrying)"#
+    public var spinnerActive = #"^[✻✽✶✳✢·*] (?:\p{L}[\p{L}'’-]*…|.*[Rr]etrying)"#
     public var interrupted = #"Interrupted · What should Claude do instead\?"#
     /// The input box's placeholder (dim in the TUI; SwiftTerm doesn't expose cell attributes to a
     /// host, so it is named here, F-108). `Try "fix lint errors"`.
@@ -59,11 +61,13 @@ public struct ChatSignatures: Sendable, Equatable {
     public var commandMenu = #"^\s{2}❯ /\S+\s{2,}"#
     /// `/model`'s and `/effort`'s screens (DL-143): a card in chat when both ends are on screen.
     public var modelTitle = #"^\s*Select model\s*$"#
-    public var modelFooter = #"Enter to set as default · s to use this session only · Esc to cancel"#
+    /// 2.1.337 reorders it: `↑/↓ to navigate · s to use this session only · Enter to save · Esc to cancel` (F-765).
+    public var modelFooter = #"(?:Enter to set as default · s to use this session only|s to use this session only · Enter to save) · Esc to cancel"#
     public var effortTitle = #"^\s*Effort\s*$"#
     /// 2.1.219's footer has no `s for this session only`, and its slider has an `ultracode` stop (DL-168).
-    public var effortFooter = #"←/→ to adjust · Enter to confirm(?: · s for this session only)? · Esc to cancel"#
-    public var effortSessionOnly = #"s for this session only"#
+    /// 2.1.337: `←/→ to adjust · s to use this session only · Enter to save · Esc to cancel` (F-765).
+    public var effortFooter = #"←/→ to adjust · (?:Enter to confirm(?: · s for this session only)?|s to use this session only · Enter to save) · Esc to cancel"#
+    public var effortSessionOnly = #"s (?:for|to use) this session only"#
     /// The levels the slider's `low … max` row names; `ultracode` (2.1.219) and `Tab to toggle` (2.1.296) are not levels.
     public var effortLevels = ["low", "medium", "high", "xhigh", "max"]
     /// "Switch model?" and 2.1.219's "Change effort level?", asked after a pick on a session with history (DL-168).
@@ -73,8 +77,9 @@ public struct ChatSignatures: Sendable, Equatable {
     /// `/btw`'s side-question panel (DL-344): drawn in the input box's place, its top the effort rule in `▔`, the
     /// question as an indented `/btw …` row (one per earlier side question too), and a footer ending `Esc to close`.
     public var sideRule = #"^▔{20,}(?: \S.*\S ▔*)?$"#
-    public var sideQuestion = #"^ {4}/btw (.+)$"#
-    public var sideFooter = #"^ {4}(?:\S.* · )?Esc to close\s*$"#
+    /// 2.1.337 indents the panel by two cells where 2.1.323 used four (F-765).
+    public var sideQuestion = #"^(?: {2}){1,2}/btw (.+)$"#
+    public var sideFooter = #"^(?: {2}){1,2}(?:\S.* · )?Esc to close\s*$"#
     public var sideAnswering = #"^\s*\S\s+Answering…\s*$"#
     /// Chat about this, Next and Submit in a question.
     public var chatAbout = "Chat about this"
@@ -306,6 +311,9 @@ public struct ChatScreen: Sendable, Equatable {
 
     public static let starting = ChatScreen(kind: .starting, sig: "starting")
 
+    /// Whether a status line is Claude Code's retry line: "Retrying in …", and "retrying in …" from 2.1.337.
+    public static func isRetry(_ status: String?) -> Bool { status?.range(of: "retrying", options: .caseInsensitive) != nil }
+
     public static func == (a: ChatScreen, b: ChatScreen) -> Bool {
         a.kind == b.kind && a.sig == b.sig && a.title == b.title && a.kindLabel == b.kindLabel && a.body == b.body && a.rows == b.rows
             && a.amend == b.amend && a.mode == b.mode && a.input == b.input && a.status == b.status && a.interrupted == b.interrupted
@@ -425,11 +433,13 @@ public enum ChatScreenReader {
             return r
         }
         // AskUserQuestion's review page.
-        let review = find(s.reviewTitle), submit = find(s.reviewQuestion)
+        let review = find(s.reviewTitle), asked = find(s.reviewQuestion)
+        let first = review >= 0 ? t.indices.first { $0 > review && t[$0].chatIs(s.reviewSubmit) } : nil
+        let submit = asked > review ? asked : first ?? -1
         if review >= 0, submit > review {
             var r = ChatScreen(kind: .questionReview, sig: "review")
             r.tabs = tabs(t.first { $0.contains("☐") || $0.contains("☒") } ?? "")
-            r.rows = options(t, from: submit + 1, to: t.count, cols: width, s)
+            r.rows = options(t, from: first ?? submit + 1, to: t.count, cols: width, s)
             r.answers = t[(review + 1)..<submit].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
             return r
         }
@@ -493,13 +503,14 @@ public enum ChatScreenReader {
               let top = t[..<foot].lastIndex(where: { $0.chatIs(s.sideRule) }) else { return nil }
         let body = Array(t[(top + 1)..<foot])
         var questions: [String] = []
-        var i = 0
+        var i = 0, indent = 4
         while i < body.count, body[i].chatTrim.isEmpty { i += 1 }   // the panel's top margin
-        while i < body.count, let m = body[i].chatMatch(s.sideQuestion) { questions.append((m[1] ?? "").chatTrim); i += 1 }
+        while i < body.count, let m = body[i].chatMatch(s.sideQuestion) { indent = body[i].prefix { $0 == " " }.count; questions.append((m[1] ?? "").chatTrim); i += 1 }
         guard let last = questions.last else { return nil }
         var r = ChatSide(question: last)
         r.history = questions.count
-        var rest = body[i...].map { $0.replacingOccurrences(of: #"^ {6}"#, with: "", options: .regularExpression) }
+        // The answer sits two cells in from its question.
+        var rest = body[i...].map { $0.replacingOccurrences(of: "^ {\(indent + 2)}", with: "", options: .regularExpression) }
         while rest.first?.chatTrim.isEmpty == true { rest.removeFirst() }
         while rest.last?.chatTrim.isEmpty == true { rest.removeLast() }
         r.answering = rest.first?.chatIs(s.sideAnswering) == true

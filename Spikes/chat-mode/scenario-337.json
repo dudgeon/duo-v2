@@ -1,0 +1,14 @@
+[
+{"wait":"for agents|for shortcuts","timeout":150},{"sleep":800},{"dump":"00-idle"},
+{"type":"/effort"},{"sleep":600},{"key":"enter"},{"sleep":1200},{"dump":"01-effort"},{"key":"esc"},{"sleep":800},
+{"type":"/"},{"sleep":900},{"dump":"02-slash-menu"},{"key":"esc"},{"sleep":300},{"key":"esc"},{"sleep":300},{"type":"\u0015"},{"sleep":300},
+{"type":"SCENARIO:md"},{"key":"enter"},{"sleep":4000},
+{"type":"/model"},{"sleep":600},{"key":"enter"},{"sleep":1000},{"dump":"03-model"},{"key":"up"},{"sleep":300},{"type":"s"},{"sleep":1200},{"dump":"04-switch-confirm"},{"key":"esc"},{"sleep":1500},
+{"type":"/effort"},{"sleep":600},{"key":"enter"},{"sleep":900},{"key":"right"},{"sleep":300},{"key":"enter"},{"sleep":1200},{"dump":"05-effort-confirm"},{"key":"esc"},{"sleep":1500},
+{"type":"/btw what is this folder"},{"sleep":500},{"key":"enter"},{"sleep":3000},{"dump":"06-btw"},{"key":"esc"},{"sleep":800},
+{"type":"SCENARIO:askpreview"},{"key":"enter"},{"wait":"Which layout","timeout":120},{"sleep":600},{"dump":"07-ask-preview"},{"type":"n"},{"sleep":500},{"type":"keep it short"},{"sleep":500},{"dump":"08-ask-notes"},{"key":"esc"},{"sleep":800},{"key":"esc"},{"sleep":2500},
+{"type":"SCENARIO:askvision"},{"key":"enter"},{"wait":"primary audience","timeout":120},{"sleep":600},{"dump":"09-ask-four"},{"key":"esc"},{"sleep":2500},
+{"type":"SCENARIO:askodd"},{"key":"enter"},{"wait":"Which parser","timeout":120},{"sleep":600},{"dump":"10-ask-odd"},{"key":"down"},{"sleep":200},{"key":"down"},{"sleep":200},{"key":"down"},{"sleep":200},{"type":"my own"},{"sleep":500},{"dump":"11-ask-other-typed"},{"key":"esc"},{"sleep":2500},
+{"type":"SCENARIO:otherrepo"},{"key":"enter"},{"wait":"Do you want|Allow","timeout":100},{"sleep":600},{"dump":"12-other-repo"},{"key":"esc"},{"sleep":2500},
+{"type":"SCENARIO:err"},{"key":"enter"},{"sleep":5000},{"dump":"13-retrying"},{"key":"esc"},{"sleep":2500},{"dump":"14-after-failed"}
+]

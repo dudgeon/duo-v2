@@ -1,0 +1,34 @@
+  - two 
+    - nested
+
+  See /tmp/example.txt:12 for more.
+ 
+✻ Brewed for 2s · done 10:22 PM
+
+❯ /model                                                                                            
+  ⎿  Set model to Haiku 5.5 and saved as your default for new sessions
+  
+❯ SCENARIO:askpreview                                                                               
+  
+⏺ Declined to answer Claude's questions:
+  ⎿  · Which layout should the card use? (Stacked / Side by side / Compact)
+
+❯ SCENARIO:askvision                                                                                
+
+⏺ Reading the notes first, then four questions.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☐ Audience  ☐ Form  ☐ Subject  ☐ Scope  ✔ Submit  →
+
+│ Who is the primary audience for this vision, i.e. who must read it and feel pulled toward it?
+
+❯ 1. The leadership team
+     About The leadership team
+  2. The engineers building it
+     About The engineers building it
+  3. Customers
+     About Customers
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel

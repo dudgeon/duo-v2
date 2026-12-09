@@ -34,7 +34,7 @@ for n in {1..$runs}; do
   mock=$!
   sleep 0.5
   png=$out/run-$n.png
-  then="wait:6,chat:on,wait:3,chat-state,chat-send:SCENARIO:$scenario go,+chat-watch:12:$out/run-$n-1s.png,wait:13,chat-state"
+  then="wait:2,home,wait:2,new,wait:6,chat:on,wait:3,chat-state,chat-send:SCENARIO:$scenario go,+chat-watch:12:$out/run-$n-1s.png,wait:13,chat-state"
   [[ ${ANSWER:-} == 1 && $n == $runs ]] && then+=",chat-ask:pick=Postgres,wait:5,chat-state"
   err=$out/stderr-$n.txt
   env -u DUO_SUPPORT_DIR -u DUO_SOCKET -u DUO_TOKEN -u DUO_SIGNAL DUO_SUPPORT_DIR=$fx/sup CLAUDE_CONFIG_DIR=$fx/cfg DUO_AUTOCONFIRM=1 \

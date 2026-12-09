@@ -1,0 +1,34 @@
+  print(x)
+  
+  - one
+  - two
+    - nested
+
+  See /tmp/example.txt:12 for more.
+
+✻ Brewed for 2s · done 10:22 PM
+  
+❯ /model                                                                                            
+  ⎿  Set model to Haiku 5.5 and saved as your default for new sessions
+
+❯ SCENARIO:askpreview                                                                               
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ☐ Layout 
+
+Which layout should the card use?
+  
+❯ 1. Stacked                      ┌──────────────────────────────────────────┐
+  2. Side by side                 │ +------------------+                     │
+  3. Compact                      │ | Question?        |                     │
+                                  │ | [ Option one   ] |                     │
+                                  │ | [ Option two   ] |                     │
+                                  │ +------------------+                     │
+                                  └──────────────────────────────────────────┘
+
+                                  Notes: press n to add notes
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Chat about this
+
+Enter to select · ↑/↓ to navigate · n to add notes · Esc to cancel

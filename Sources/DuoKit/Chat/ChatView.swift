@@ -471,7 +471,7 @@ extension ChatSession {
     /// reads busy, the silent stretches of a long tool or thinking included (F-539).
     public var workingLine: String? {
         let s = screen
-        if let status = s.status, s.kind == .busy, status.contains("Retrying") {
+        if let status = s.status, s.kind == .busy, ChatScreen.isRetry(status) {
             return status.replacingOccurrences(of: #"^[✻✽✶✳✢·*]\s*"#, with: "", options: .regularExpression)
                 .replacingOccurrences(of: " (mock)", with: "")
         }
