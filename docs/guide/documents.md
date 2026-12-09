@@ -12,8 +12,9 @@ Inside a project, documents open as tabs on the right.
 
 - **Markdown** opens in an editor that looks like a document, not code. Text Claude just added is highlighted, and tables can be edited from Format › Table or the bar that shows while your cursor is in one.
 - **HTML** opens as a live page that updates as Claude edits it.
+- **View › Source** (<kbd>⌥⌘U</kbd>) shows a Markdown or HTML document's source, which you can edit, and switches back.
 - **PowerPoint** decks open in a viewer: you see each slide, and can pick a shape on it to send to Claude.
-- **Word** documents offer to make a clean Markdown copy beside the original, which is never changed. A summary says what was tidied.
+- **Word** documents open in a viewer, on a white page even in Dark, and offer to make a clean Markdown copy beside the original, which is never changed. A summary says what was tidied.
 - **Other files**, like PDFs and images, open in Quick Look.
 
 The file list marks what Claude changed. When a session finishes and has made something you haven't looked at, it shows as **Ready for review** until you do.
@@ -37,6 +38,6 @@ Duo can open web pages in tabs too (<kbd>⌥⌘T</kbd>), but only for sites you 
 
 ## For power users
 
-Claude's edits to a document open in Duo go through Duo's editor, not straight to disk, so they're highlighted and merged with your unsaved typing. `duo2 doc open <path>`, `duo2 send selection`, `duo2 doc revert`, `duo2 slide` (read a deck's slides, shapes and notes), `duo2 browser allow <site>`, `duo2 browser read`.
+Claude's edits to a document open in Duo go through Duo's editor, not straight to disk, so they're highlighted and merged with your unsaved typing. `duo2 doc open <path>`, `duo2 doc mode source|page`, `duo2 send selection`, `duo2 doc revert`, `duo2 slide` (read a deck's slides, shapes and notes), `duo2 browser allow <site>`, `duo2 browser read`.
 
 Next: [What needs you](what-needs-you.md)

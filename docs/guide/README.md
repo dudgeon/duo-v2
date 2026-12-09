@@ -28,6 +28,20 @@ Using Legacy Duo today? Read [Coming from Legacy Duo](coming-from-legacy-duo.md)
 2. Optional: pick a Home folder with File › Choose Home Folder…. Make a new folder for it rather than using your Mac's home folder; [Home](home.md) says why.
 3. Make your first project with **+ New project**, or turn a folder you already use into one with **Make a Project**.
 
+## The Getting started card
+
+A new install has a **Getting started with Duo** card at the top of All projects. It has three steps, all optional: open or make a project, start a session, and make a task. A step ticks itself when you do the thing, however you do it. **Show me** takes you to the control and explains it there (Esc takes you back).
+
+![All projects on a new install: the Getting started card with its three steps, above the list of sessions.](images/getting-started.png)
+
+*The card, above the list of every session on this Mac (sample data).*
+
+**Hide** puts the card away, with a few seconds to Undo; after all three ticks it offers **Done**. **Help › Getting Started** brings it back, including on a Mac that already had Duo.
+
+## Explanations inside Duo
+
+**Help › Explain** has five: **Projects**, **Chat and Terminal**, **Tasks**, **Home** and **Director**. Each shows a picture and three points, next to the control it's about when that's on screen. Press Esc, click or type to close it. `duo2 explain projects|modes|tasks|home|director` does the same.
+
 The first time, Duo also offers to install the `duo2` command so Claude can use Duo (see [Plain files](plain-files.md)), and, if it finds Legacy Duo's instructions in Claude's settings, offers to turn them off.
 
 ## Words used in this guide

@@ -20,7 +20,7 @@ Give each piece of work its own folder, with a short `_PROJECT.md` in it: the go
 
 - A folder where you've used Claude but that has no `_PROJECT.md` still shows, marked **no project file**. Keep working there, make it a project, or move its sessions into a project.
 - A Duo project isn't the same as a project in the Claude app or ChatGPT, which collect chats. A Duo project is a piece of work with an end; when it's done, archive it and its tile folds away.
-- A project can be anywhere on your Mac. Projects in your [Home](home.md) folder come first on the map.
+- A project can be anywhere on your Mac. The [Board](getting-around.md#board-and-list) orders projects by activity; pin the ones you want first.
 - Health and next step are your own words. Write what you'd say in a status meeting.
 
 ### Claude is told the brief
