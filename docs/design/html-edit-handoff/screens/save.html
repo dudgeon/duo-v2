@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="design-size" content="1560x780" />
+<meta name="design-kind" content="board" />
+<!--
+How a keystroke on the page becomes a change to the file: the text map, and what Save writes. Behaviour, not UI.
+STUDY BOARD, not approved. Drawn for docs/design/html-edit-study/ (2026-12-07).
+-->
+<title>Duo · HTML edit · what Save writes</title>
+<style>
+body{margin:0}
+.bd{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;color:#1f2328;background:#eceef1;box-sizing:border-box;padding:48px}
+.k{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d}
+.h{font-size:24px;line-height:32px;font-weight:600;margin:6px 0 10px}
+.intro{font-size:13px;line-height:20px;color:#5b636d;max-width:1320px;margin:0}
+.intro b{color:#1f2328}
+.lbl{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.P{font:10px/14px ui-monospace,'SF Mono',Menlo,monospace;color:#5b636d;border:1px dashed #8b939c;border-radius:3px;padding:0 3px;letter-spacing:0;text-transform:none;font-weight:400;white-space:nowrap}
+.light{--ground:#f3f4f6;--pane:#ffffff;--sel:#e9ecef;--text:#1f2328;--text2:#5b636d;--rule:#c9cdd3;--edge:#8b939c;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f5d565;--edit:#d6eddc;--focus:#1f2328}
+.dark{--ground:#131518;--pane:#181a1e;--sel:#262a30;--text:#e6e8eb;--text2:#9aa1ab;--rule:#2b2f36;--edge:#6e7681;--a2:#7fb0ee;--a3:#7cc98a;--hl:#4f4112;--hla:#6b5a1a;--edit:#1f3a28;--focus:#e6e8eb}
+.classic{--ground:#f0e9d6;--pane:#fbf8ee;--sel:#f2d9b8;--text:#1a1410;--text2:#7b6f58;--rule:#d4c8a6;--edge:#b8ab8e;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f0cb6a;--edit:#d6eddc;--focus:#c66a2e}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cell{width:460px;flex:none}
+.cap{font-size:12px;line-height:18px;color:#5b636d;margin:10px 0 0}
+.cap b{color:#1f2328;font-weight:600}
+.pane{box-sizing:border-box;background:var(--pane);color:var(--text);border:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:20px;position:relative;height:440px}
+.tabs{flex:none;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:24px;padding:0 16px;border-bottom:1px solid var(--rule);color:var(--text2);box-shadow:inset 0 2px 0 var(--focus)}
+.tabs b{color:var(--text);font-weight:600}
+.bar{flex:none;height:24px;box-sizing:border-box;display:flex;align-items:center;gap:2px;padding:0 8px 0 10px;background:var(--pane);border-bottom:1px solid var(--rule);font-size:12px;line-height:16px;white-space:nowrap}
+.g{flex:none;width:24px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.g.on{background:var(--sel);color:var(--text)}
+.tb{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;gap:4px;padding:0 6px;color:var(--text)}
+.tb.on{background:var(--sel)}
+.tb.dim{color:var(--edge)}
+.mode{flex:none;height:20px;display:flex;align-items:center;gap:4px;padding:0 6px 0 4px;color:var(--text);font-weight:600}
+.n{color:var(--text2);padding:0 6px}
+.def{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;padding:0 9px;background:var(--text);color:var(--pane);font-weight:500;margin-left:2px}
+.def.dim{background:var(--sel);color:var(--edge)}
+.sep{flex:none;width:1px;height:12px;background:var(--rule);margin:0 5px}
+.sp{flex:1}
+.sbar{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--ground);border-bottom:1px solid var(--rule);font-size:13px;line-height:18px}
+.btn{flex:none;display:inline-flex;align-items:center;height:22px;box-sizing:border-box;padding:0 9px;border:1px solid var(--edge);border-radius:6px;background:var(--pane);font-size:12px;line-height:16px;color:var(--text);white-space:nowrap}
+.btn.d{background:var(--text);border-color:var(--text);color:var(--pane)}
+.page{flex:1;position:relative;overflow:hidden;background:#ffffff;color:#20302f;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif}
+.pnav{display:flex;align-items:center;gap:16px;padding:10px 22px;background:#0f3d3e;color:#d9efe9;font-size:12px;line-height:16px}
+.pnav b{color:#ffffff;font-weight:700;letter-spacing:.2px}
+.pbody{padding:18px 22px}
+.page h1{font-size:22px;line-height:28px;margin:0 0 8px;color:#0f3d3e;font-weight:700}
+.page p{margin:0 0 12px;font-size:13px;line-height:20px}
+.cta{display:inline-block;padding:7px 14px;border-radius:6px;background:#1f7a5a;color:#ffffff;font-size:13px;line-height:18px;font-weight:600}
+.page h2{font-size:15px;line-height:20px;margin:18px 0 6px;color:#0f3d3e}
+.page ol{margin:0;padding:0 0 0 18px;font-size:13px;line-height:20px}
+.status{margin-top:14px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:#eef6f3;font-size:12px;line-height:16px;color:#335}
+.dotg{width:8px;height:8px;border-radius:4px;background:#1f7a5a;flex:none}
+.hov{outline:1px dashed var(--edge);outline-offset:2px;border-radius:2px}
+.foc{outline:1px solid var(--text2);outline-offset:2px;border-radius:2px}
+.lock{outline:1px dotted var(--edge);outline-offset:2px;border-radius:2px}
+.chg{text-decoration:underline dotted var(--a2);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.cl{background:var(--edit)}
+.caret{display:inline-block;width:1.5px;height:1.05em;background:#20302f;vertical-align:-0.15em;margin:0 -0.75px}
+.tip{position:absolute;font-size:11px;line-height:14px;padding:4px 8px;background:var(--pane);color:var(--text);border:1px solid var(--rule);border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.tip i{font-style:normal;color:var(--text2)}
+.cursor{position:absolute;width:12px;height:16px}
+.spec{font-size:12px;line-height:18px;color:#1f2328}
+.spec p{margin:0 0 8px}
+.spec b{font-weight:600}
+.spec code,.mono{font:11px/16px ui-monospace,'SF Mono',Menlo,monospace}
+.specs{display:flex;gap:40px;margin-top:36px}
+.specs > div{width:460px;flex:none}
+.box{background:#ffffff;border:1px solid #c9cdd3;border-radius:8px;padding:14px 16px;box-sizing:border-box}
+.code{font:12px/20px ui-monospace,'SF Mono',Menlo,monospace;white-space:pre;color:#1f2328;margin:0}
+.t{color:#1d5fa8}.at{color:#7b3fb5}.s{color:#2f7d32}.c{color:#5b636d;font-style:italic}
+.run{background:#e9ecef;border-radius:3px;box-shadow:inset 0 0 0 1px #c9cdd3}
+.num{display:inline-block;width:16px;height:16px;border-radius:8px;background:#1f2328;color:#fff;font:600 10px/16px -apple-system,system-ui,sans-serif;text-align:center;margin-right:6px;vertical-align:1px}
+.num.no{background:#8b939c}
+.dom{font-size:12px;line-height:20px}
+.dom div{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.dom code{font:11px/18px ui-monospace,'SF Mono',Menlo,monospace;background:#f3f4f6;border-radius:3px;padding:0 5px}
+.del{background:#fbe0e3;color:#8a1c33;text-decoration:line-through}
+.ins{background:#d6eddc;color:#1c5a2a}
+.step{font-size:12px;line-height:18px;margin:0 0 8px}
+.step b{font-weight:600}
+.cols{display:flex;gap:40px;margin-top:24px;align-items:flex-start}
+</style>
+</head>
+<body>
+<div class="bd" style="width:1560px;height:780px">
+<div class="k">HTML direct editing · behaviour, every option</div>
+<div class="h">What Save writes: only the changed characters</div>
+<p class="intro">The page is never serialised back to the file. The DOM keeps each text node’s characters exactly as the file wrote them, entities decoded (F-764), so Duo pairs the DOM’s text nodes, in order, with the text runs the editor’s HTML parser finds in the source (lezer, already bundled, F-514). A keystroke in a paired node becomes a change to that run’s bytes in the document’s one buffer; Save is the editor’s merge-first save (DL-77). The page loads as it does today: nothing is injected into it but the picker’s script.</p>
+
+<div class="cols">
+<div style="width:560px;flex:none">
+<div class="lbl">1 · The source’s text runs (from the parser)</div>
+<div class="box"><pre class="code"><span class="t">&lt;main&gt;</span>
+  <span class="t">&lt;h1&gt;</span><span class="run"><span class="num">1</span>Refunds, made simple</span><span class="t">&lt;/h1&gt;</span>
+  <span class="t">&lt;p&gt;</span><span class="run"><span class="num">2</span>Customers get their money back in three</span>
+     <span class="run">working days &amp;amp; you never touch a</span>
+     <span class="run">spreadsheet.</span><span class="t">&lt;/p&gt;</span>
+  <span class="c">&lt;!-- {&gt;&gt;@geoff 2026-12-07 #k3f9: …&lt;&lt;} --&gt;</span>
+  <span class="t">&lt;a</span> <span class="at">class</span>=<span class="s">"cta"</span> <span class="at">href</span>=<span class="s">"#start"</span><span class="t">&gt;</span><span class="run"><span class="num">3</span>Start a refund</span><span class="t">&lt;/a&gt;</span>
+  <span class="t">&lt;div</span> <span class="at">id</span>=<span class="s">"status"</span><span class="t">&gt;&lt;/div&gt;</span>
+  <span class="t">&lt;script</span> <span class="at">src</span>=<span class="s">"status.js"</span><span class="t">&gt;&lt;/script&gt;</span>
+<span class="t">&lt;/main&gt;</span></pre></div>
+<p class="cap">Each run is <span class="mono">{from, to, text}</span>: source offsets and its decoded text, with a table of where entities sit (<span class="mono">&amp;amp;</span> is 5 bytes for 1 character). Whitespace-only runs, <span class="mono">&lt;script&gt;</span>, <span class="mono">&lt;style&gt;</span>, <span class="mono">&lt;title&gt;</span> and comments are skipped. Made by the editor’s page (<span class="mono">duo.htmlRuns()</span> <span class="P">[P]</span>), since it already holds the buffer and the parser.</p>
+</div>
+
+<div style="width:420px;flex:none">
+<div class="lbl">2 · Paired with the DOM’s text nodes</div>
+<div class="box dom">
+<div><span class="num">1</span><code>h1 › "Refunds, made simple"</code></div>
+<div><span class="num">2</span><code>p › "Customers … three\n     working days &amp; you …"</code></div>
+<div><span class="num">3</span><code>a.cta › "Start a refund"</code></div>
+<div><span class="num no">–</span><code>div#status › "All systems normal · updated 2 min ago"</code></div>
+</div>
+<p class="cap">Walk the DOM’s text nodes in document order (skipping whitespace-only ones and Duo’s own) and pair each with the next run whose text is equal. Parser fix-ups move elements, not text, so pairs hold. <b>Unpaired</b> nodes (a script built them, or changed their text) are locked: the dotted outline, and “Comment to ask Claude”. The walk runs on Edit and after every re-draw; a <span class="mono">MutationObserver</span> unpairs a node a script changes while you edit.</p>
+</div>
+
+<div style="width:420px;flex:none">
+<div class="lbl">3 · A keystroke, and what Save writes</div>
+<div class="box">
+<p class="step"><b>You select “three” in node 2 and type “two”.</b> The picker-world script takes <span class="mono">beforeinput</span> (so the page’s own handlers and WebKit’s undo never see it), works out the decoded range 34–39, and posts it.</p>
+<p class="step"><b>Duo maps it through run 2’s entity table</b> to source offsets and calls <span class="mono">duo.applyRange(from, to, "two")</span> <span class="P">[P]</span>, a sibling of <span class="mono">applyPlain</span>, as one <span class="mono">input.type</span> transaction: one undo step per typing run.</p>
+<p class="step"><b>The page sets the text node’s data and the caret itself.</b> The buffer is the truth; the page is a view of it.</p>
+<p class="step" style="margin-top:12px"><b>The diff Save writes:</b></p>
+<pre class="code" style="font-size:11px;line-height:18px">  &lt;p&gt;Customers get their money back in <span class="del">three</span><span class="ins">two</span>
+     working days &amp;amp; you never touch a</pre>
+<p class="step" style="margin-top:10px">Indentation, line breaks and <span class="mono">&amp;amp;</span> are untouched. Typed <span class="mono">&amp;</span> and <span class="mono">&lt;</span> are escaped; nothing else is.</p>
+</div>
+</div>
+</div>
+
+<div class="specs" style="margin-top:28px">
+<div class="spec">
+<div class="lbl">Undo</div>
+<p><b>One history, the buffer’s.</b> ⌘Z and ⇧⌘Z on the page run the editor’s undo (<span class="mono">duo.undo</span>, which <span class="mono">duo2</span> already uses); the editor reports the changed range and the page patches its paired node. An undo that touches markup (a Source edit) re-draws the page at the same place. Undo crosses views: ⌘Z in Source undoes a page edit. Discard is one undoable change back to the saved text.</p>
+</div>
+<div class="spec">
+<div class="lbl">The page’s scripts</div>
+<p><b>Keep running</b>, so pages drawn by script look as they do. Duo stops the 1 s reload (F-516) while editing, cancels every navigation and form submission, and takes keys on editable text before the page does. A script that rewrites the element you’re typing in unpairs it for the rest of the edit, with a one-line note; what you typed is already in the buffer.</p>
+</div>
+<div class="spec">
+<div class="lbl">Checks</div>
+<p><b>Node tests</b> (<span class="mono">Vendor/codemirror/test/html-runs.test.mjs</span>): runs and entity tables for entities, CRLF, nested inline tags, tables with an implied <span class="mono">&lt;tbody&gt;</span>, comments, <span class="mono">&lt;template&gt;</span>; a round trip that edits every run and checks every other byte is unchanged. <b>DuoChecks:</b> the viewer doesn’t reload while editing; Save goes through <span class="mono">saveNow</span>; the bar’s verbs exist (DL-71).</p>
+</div>
+</div>
+</div>
+</body>
+</html>

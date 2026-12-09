@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="design-size" content="1560x1680" />
+<meta name="design-kind" content="board" />
+<!--
+Option A (recommended): edit the page in place, with a 24-high page bar on the formatting bar's pattern.
+STUDY BOARD, not approved. Drawn for docs/design/html-edit-study/ (2026-12-07). Every new mark is a [P].
+A picture written in HTML: match what it draws, not its markup. The page (refunds.html) is illustrative and keeps its own colours (DL-224).
+-->
+<title>Duo · HTML edit · A, in place</title>
+<style>
+body{margin:0}
+.bd{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;color:#1f2328;background:#eceef1;box-sizing:border-box;padding:48px}
+.k{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d}
+.h{font-size:24px;line-height:32px;font-weight:600;margin:6px 0 10px}
+.intro{font-size:13px;line-height:20px;color:#5b636d;max-width:1320px;margin:0}
+.intro b{color:#1f2328}
+.lbl{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.66px;text-transform:uppercase;color:#5b636d;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.P{font:10px/14px ui-monospace,'SF Mono',Menlo,monospace;color:#5b636d;border:1px dashed #8b939c;border-radius:3px;padding:0 3px;letter-spacing:0;text-transform:none;font-weight:400;white-space:nowrap}
+.light{--ground:#f3f4f6;--pane:#ffffff;--sel:#e9ecef;--text:#1f2328;--text2:#5b636d;--rule:#c9cdd3;--edge:#8b939c;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f5d565;--edit:#d6eddc;--focus:#1f2328}
+.dark{--ground:#131518;--pane:#181a1e;--sel:#262a30;--text:#e6e8eb;--text2:#9aa1ab;--rule:#2b2f36;--edge:#6e7681;--a2:#7fb0ee;--a3:#7cc98a;--hl:#4f4112;--hla:#6b5a1a;--edit:#1f3a28;--focus:#e6e8eb}
+.classic{--ground:#f0e9d6;--pane:#fbf8ee;--sel:#f2d9b8;--text:#1a1410;--text2:#7b6f58;--rule:#d4c8a6;--edge:#b8ab8e;--a2:#1d5fa8;--a3:#2e7a3a;--hl:#fbe7a1;--hla:#f0cb6a;--edit:#d6eddc;--focus:#c66a2e}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cell{width:460px;flex:none}
+.cap{font-size:12px;line-height:18px;color:#5b636d;margin:10px 0 0}
+.cap b{color:#1f2328;font-weight:600}
+.pane{box-sizing:border-box;background:var(--pane);color:var(--text);border:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:20px;position:relative;height:440px}
+.tabs{flex:none;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:24px;padding:0 16px;border-bottom:1px solid var(--rule);color:var(--text2);box-shadow:inset 0 2px 0 var(--focus)}
+.tabs b{color:var(--text);font-weight:600}
+.bar{flex:none;height:24px;box-sizing:border-box;display:flex;align-items:center;gap:2px;padding:0 8px 0 10px;background:var(--pane);border-bottom:1px solid var(--rule);font-size:12px;line-height:16px;white-space:nowrap}
+.g{flex:none;width:24px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.g.on{background:var(--sel);color:var(--text)}
+.tb{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;gap:4px;padding:0 6px;color:var(--text)}
+.tb.on{background:var(--sel)}
+.tb.dim{color:var(--edge)}
+.mode{flex:none;height:20px;display:flex;align-items:center;gap:4px;padding:0 6px 0 4px;color:var(--text);font-weight:600}
+.n{color:var(--text2);padding:0 6px}
+.def{flex:none;height:20px;border-radius:5px;display:flex;align-items:center;padding:0 9px;background:var(--text);color:var(--pane);font-weight:500;margin-left:2px}
+.def.dim{background:var(--sel);color:var(--edge)}
+.sep{flex:none;width:1px;height:12px;background:var(--rule);margin:0 5px}
+.sp{flex:1}
+.sbar{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--ground);border-bottom:1px solid var(--rule);font-size:13px;line-height:18px}
+.btn{flex:none;display:inline-flex;align-items:center;height:22px;box-sizing:border-box;padding:0 9px;border:1px solid var(--edge);border-radius:6px;background:var(--pane);font-size:12px;line-height:16px;color:var(--text);white-space:nowrap}
+.btn.d{background:var(--text);border-color:var(--text);color:var(--pane)}
+.page{flex:1;position:relative;overflow:hidden;background:#ffffff;color:#20302f;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif}
+.pnav{display:flex;align-items:center;gap:16px;padding:10px 22px;background:#0f3d3e;color:#d9efe9;font-size:12px;line-height:16px}
+.pnav b{color:#ffffff;font-weight:700;letter-spacing:.2px}
+.pbody{padding:18px 22px}
+.page h1{font-size:22px;line-height:28px;margin:0 0 8px;color:#0f3d3e;font-weight:700}
+.page p{margin:0 0 12px;font-size:13px;line-height:20px}
+.cta{display:inline-block;padding:7px 14px;border-radius:6px;background:#1f7a5a;color:#ffffff;font-size:13px;line-height:18px;font-weight:600}
+.page h2{font-size:15px;line-height:20px;margin:18px 0 6px;color:#0f3d3e}
+.page ol{margin:0;padding:0 0 0 18px;font-size:13px;line-height:20px}
+.status{margin-top:14px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:#eef6f3;font-size:12px;line-height:16px;color:#335}
+.dotg{width:8px;height:8px;border-radius:4px;background:#1f7a5a;flex:none}
+.hov{outline:1px dashed var(--edge);outline-offset:2px;border-radius:2px}
+.foc{outline:1px solid var(--text2);outline-offset:2px;border-radius:2px}
+.lock{outline:1px dotted var(--edge);outline-offset:2px;border-radius:2px}
+.chg{text-decoration:underline dotted var(--a2);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.cl{background:var(--edit)}
+.caret{display:inline-block;width:1.5px;height:1.05em;background:#20302f;vertical-align:-0.15em;margin:0 -0.75px}
+.tip{position:absolute;font-size:11px;line-height:14px;padding:4px 8px;background:var(--pane);color:var(--text);border:1px solid var(--rule);border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.tip i{font-style:normal;color:var(--text2)}
+.cursor{position:absolute;width:12px;height:16px}
+.spec{font-size:12px;line-height:18px;color:#1f2328}
+.spec p{margin:0 0 8px}
+.spec b{font-weight:600}
+.spec code,.mono{font:11px/16px ui-monospace,'SF Mono',Menlo,monospace}
+.specs{display:flex;gap:40px;margin-top:36px}
+.specs > div{width:460px;flex:none}
+</style>
+</head>
+<body>
+<div class="bd" style="width:1560px;height:1680px">
+<div class="k">HTML direct editing · option A · recommended <span class="P">[P]</span></div>
+<div class="h">A · Edit in place, with a page bar</div>
+<p class="intro">Geoff: “the user can click an edit button and then make direct textual changes to the file … and then a save button to save the changes.” An HTML page gets a <b>24-high page bar</b> on the formatting bar’s pattern (DL-266, DL-317): Select Element and Comment at the left, <b>Edit</b> at the right. Edit makes the text the file holds typable on the page itself; every keystroke changes the document’s one buffer (View › Source’s, DL-346), so <b>Save</b> writes only the changed characters, through DL-77’s merge-first save. The page keeps its own colours in every scheme (DL-224).</p>
+
+<div class="row" style="margin-top:28px">
+<div class="cell">
+<div class="lbl">Light · 460 · at rest</div>
+<div class="pane light">
+<div class="tabs"><span>Project</span><b>refunds.html</b><span>+</span></div>
+<div class="bar">
+<span class="g" title="Select Element"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" /><path d="M6 6l5 2-2 1-1 2z" fill="currentColor" /></svg></span>
+<span class="g" title="Comment ⌥⌘M"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 3h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H6l-3 2.5V10h-.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M4.5 5.5h5M4.5 7.5h3" /></svg></span>
+<span class="sp"></span>
+<span class="tb"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.5 2l2.5 2.5L5 10.5 2 11l.5-3z" /></svg>Edit</span>
+</div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made simple</h1>
+<p>Customers get their money back in three working days, and you never touch a spreadsheet.</p>
+<span class="cta">Start a refund</span>
+<h2>How it works</h2>
+<ol><li>Pick the order.</li><li>Choose full or partial.</li><li>We email the receipt.</li></ol>
+<div class="status"><span class="dotg"></span>All systems normal · updated 2 min ago</div>
+</div>
+</div>
+</div>
+<p class="cap"><b>The bar shows on every HTML page</b> and pushes the page down 24 (a page’s own top bar mustn’t sit under an overlay). Select Element is today’s right-click picker, now in sight; Comment is DL-317’s glyph and ⌥⌘M. <b>✎ Edit</b> is a text button at the right, where the mode menu sits in Markdown. Tooltip: “Edit Page ⌥⌘E”.</p>
+</div>
+
+<div class="cell">
+<div class="lbl">Light · 460 · editing, one change</div>
+<div class="pane light">
+<div class="tabs"><span>Project</span><b>refunds.html •</b><span>+</span></div>
+<div class="bar">
+<span class="mode"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.5 2l2.5 2.5L5 10.5 2 11l.5-3z" /></svg>Editing</span>
+<span class="sep"></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" /><path d="M6 6l5 2-2 1-1 2z" fill="currentColor" /></svg></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 3h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H6l-3 2.5V10h-.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M4.5 5.5h5M4.5 7.5h3" /></svg></span>
+<span class="sp"></span>
+<span class="n">1 change</span>
+<span class="tb">Discard</span>
+<span class="def">Save</span>
+</div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made simple</h1>
+<p class="foc">Customers get their money back in <span class="chg">two</span><span class="caret"></span> working days, and you never touch a spreadsheet.</p>
+<span class="cta">Start a refund</span>
+<h2><span class="hov">How it works</span></h2>
+<ol><li>Pick the order.</li><li>Choose full or partial.</li><li>We email the receipt.</li></ol>
+<div class="status"><span class="dotg"></span>All systems normal · updated 2 min ago</div>
+</div>
+<svg class="cursor" style="left:100px;top:204px" viewBox="0 0 12 16" aria-hidden="true"><path d="M1 1v12l3-3 2 5 2-1-2-5h4z" fill="#000" stroke="#fff" stroke-width="1" /></svg>
+</div>
+</div>
+<p class="cap"><b>Text the file holds is typable in place.</b> The block with the caret has a 1 px <span class="mono">text2</span> outline; one under the pointer, 1 px dashed <span class="mono">controlEdge</span>. Changed, unsaved text has a dotted <span class="mono">reviewAuthor2</span> underline (your colour in review). The bar reads ✎ Editing, then <span class="mono">n changes</span>, <b>Discard</b> and <b>Save</b> (the default, <span class="mono">text</span> fill, never the accent). The tab gets the unsaved dot.</p>
+</div>
+
+<div class="cell">
+<div class="lbl">Light · 460 · a script’s text under the pointer</div>
+<div class="pane light">
+<div class="tabs"><span>Project</span><b>refunds.html</b><span>+</span></div>
+<div class="bar">
+<span class="mode"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.5 2l2.5 2.5L5 10.5 2 11l.5-3z" /></svg>Editing</span>
+<span class="sep"></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" /><path d="M6 6l5 2-2 1-1 2z" fill="currentColor" /></svg></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 3h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H6l-3 2.5V10h-.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M4.5 5.5h5M4.5 7.5h3" /></svg></span>
+<span class="sp"></span>
+<span class="def">Done</span>
+</div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made simple</h1>
+<p>Customers get their money back in three working days, and you never touch a spreadsheet.</p>
+<span class="cta">Start a refund</span>
+<h2>How it works</h2>
+<ol><li>Pick the order.</li><li>Choose full or partial.</li><li>We email the receipt.</li></ol>
+<div class="status lock"><span class="dotg"></span>All systems normal · updated 2 min ago</div>
+</div>
+<div class="tip light" style="left:22px;top:328px">Made by the page’s script, so it can’t be edited here · <i>Comment to ask Claude</i></div>
+<svg class="cursor" style="left:150px;top:290px" viewBox="0 0 12 16" aria-hidden="true"><path d="M1 1v12l3-3 2 5 2-1-2-5h4z" fill="#000" stroke="#fff" stroke-width="1" /></svg>
+</div>
+</div>
+<p class="cap"><b>Text with no run in the file can’t be typed into:</b> a script built it or changed it after load. It shows a dotted <span class="mono">controlEdge</span> outline and the tooltip; a click there places no caret. With nothing changed, Save reads <b>Done</b> and Discard isn’t shown.</p>
+</div>
+</div>
+
+<div class="row" style="margin-top:36px">
+<div class="cell">
+<div class="lbl">Light · 360 · editing, two changes</div>
+<div class="pane light" style="width:360px">
+<div class="tabs"><span>Project</span><b>refunds.html •</b><span>+</span></div>
+<div class="bar">
+<span class="mode"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.5 2l2.5 2.5L5 10.5 2 11l.5-3z" /></svg>Editing</span>
+<span class="sep"></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" /><path d="M6 6l5 2-2 1-1 2z" fill="currentColor" /></svg></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 3h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H6l-3 2.5V10h-.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M4.5 5.5h5M4.5 7.5h3" /></svg></span>
+<span class="sp"></span>
+<span class="n">2</span>
+<span class="tb">Discard</span>
+<span class="def">Save</span>
+</div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made <span class="chg">easy</span></h1>
+<p>Customers get their money back in <span class="chg">two</span> working days, and you never touch a spreadsheet.</p>
+<span class="cta foc">Start a refund<span class="caret" style="background:#fff"></span></span>
+<h2>How it works</h2>
+<ol><li>Pick the order.</li><li>Choose full or partial.</li></ol>
+</div>
+</div>
+</div>
+<p class="cap"><b>At 360 the count drops its word</b> (tooltip “2 unsaved changes”); everything else fits (about 290). A button’s label is text in the file, so it is editable like any other; a click on a link or button places the caret and never follows it.</p>
+</div>
+
+<div class="cell">
+<div class="lbl">Dark · 460 · Claude changed the page, merged</div>
+<div class="pane dark">
+<div class="tabs"><span>Project</span><b>refunds.html •</b><span>+</span></div>
+<div class="bar">
+<span class="mode"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.5 2l2.5 2.5L5 10.5 2 11l.5-3z" /></svg>Editing</span>
+<span class="sep"></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" /><path d="M6 6l5 2-2 1-1 2z" fill="currentColor" /></svg></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 3h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H6l-3 2.5V10h-.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M4.5 5.5h5M4.5 7.5h3" /></svg></span>
+<span class="sp"></span>
+<span class="n">1 change</span>
+<span class="tb">Discard</span>
+<span class="def">Save</span>
+</div>
+<div class="page light">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made simple</h1>
+<p>Customers get their money back in <span class="chg">two</span> working days, and you never touch a spreadsheet.</p>
+<span class="cta">Start a refund</span>
+<h2>How it works</h2>
+<ol><li>Pick the order.</li><li>Choose full or partial.</li><li><span class="cl">We email the receipt and update your ledger.</span></li></ol>
+<div class="status"><span class="dotg"></span>All systems normal · updated just now</div>
+</div>
+</div>
+</div>
+<p class="cap"><b>Claude wrote to the file during the edit and it merged by line</b> (DL-77): the page is drawn again from the merged buffer, at the same place, and Claude’s change fades in on <span class="mono">claudeEdit</span> green (DL-186). Your unsaved text keeps its underline. Nothing asks. The page’s own state is lost, as on any reload (C-142). The page stays light in Dark (DL-224).</p>
+</div>
+
+<div class="cell">
+<div class="lbl">Classic · 460 · an overlap</div>
+<div class="pane classic">
+<div class="tabs"><span>Project</span><b>refunds.html •</b><span>+</span></div>
+<div class="sbar"><span style="flex:1">refunds.html changed on disk where you have unsaved edits.</span><span class="btn d">Keep Mine</span><span class="btn">Use Theirs</span></div>
+<div class="bar">
+<span class="mode"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.5 2l2.5 2.5L5 10.5 2 11l.5-3z" /></svg>Editing</span>
+<span class="sep"></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" /><path d="M6 6l5 2-2 1-1 2z" fill="currentColor" /></svg></span>
+<span class="g"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 3h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H6l-3 2.5V10h-.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M4.5 5.5h5M4.5 7.5h3" /></svg></span>
+<span class="sp"></span>
+<span class="n">1 change</span>
+<span class="tb dim">Discard</span>
+<span class="def dim">Save</span>
+</div>
+<div class="page">
+<div class="pnav"><b>Acme Pay</b><span>Pricing</span><span>Docs</span></div>
+<div class="pbody">
+<h1>Refunds, made simple</h1>
+<p>Customers get their money back in <span class="chg">two</span> working days, and you never touch a spreadsheet.</p>
+<span class="cta">Start a refund</span>
+<h2>How it works</h2>
+<ol><li>Pick the order.</li><li>Choose full or partial.</li><li>We email the receipt.</li></ol>
+</div>
+</div>
+</div>
+<p class="cap"><b>An overlap</b> (Claude rewrote the paragraph you changed, likely when it rewrites the whole file, C-142): DL-77’s conflict bar, as built (a stub look, Q-20), above the page bar. Save and Discard are dimmed and the page can’t be typed into until Keep Mine or Use Theirs (<span class="mono">duo2 doc resolve</span>). Both versions go to history.</p>
+</div>
+</div>
+
+<div class="specs">
+<div class="spec">
+<div class="lbl">The bar <span class="P">[P]</span></div>
+<p><b>24 high, on <span class="mono">pane</span>, a <span class="mono">rule</span> below</b>, under the tab strip and under the notice bar (F-629) when one shows. Glyphs 24 × 20, radius 5, marks in <span class="mono">text2</span>; on or under the pointer, a <span class="mono">selected</span> fill (DL-266). Text buttons 12/16, 20 high. Save and Done: 20 high, <span class="mono">text</span> fill, <span class="mono">pane</span> label, weight 500. Starts 10 in, ends 8 in.</p>
+<p><b>At rest:</b> Select Element, Comment, then ✎ Edit at the right. <b>Editing:</b> ✎ Editing (semibold, not a button), a separator, Select Element, Comment, then <span class="mono">n changes</span>, Discard, Save; Done when nothing has changed.</p>
+<p><b>Never on</b> a split’s Source side (DL-346 4), a browser tab, or an HTML file in Source mode (that’s the editor).</p>
+</div>
+<div class="spec">
+<div class="lbl">Saving, discarding, leaving</div>
+<p><b>Save</b> writes the buffer (the editor’s <span class="mono">saveNow</span>: merge first, temp then rename, history) and returns to viewing. <b>⌘S</b> saves and stays editing. <b>Discard</b> puts the saved text back and returns to viewing; it asks nothing, because ⌘Z brings the edits back (DL-237’s rule). <b>Done</b> just leaves.</p>
+<p><b>Edit mode holds autosave</b> for this document until Save or Discard (Q-611). Closing the tab or window with held edits asks, through SheetCenter: “Save your changes to refunds.html?” Save · Discard · Cancel <span class="P">[P]</span>. Quit saves, as the editor does (F-52).</p>
+<p><b>Esc</b> takes the caret out of the page; it doesn’t leave edit mode.</p>
+</div>
+<div class="spec">
+<div class="lbl">Menus, chords and duo2 (DL-71)</div>
+<p><b>Edit › Edit Page</b> ⌥⌘E <span class="P">[P]</span> (a toggle; checked while editing), <b>File › Save</b> ⌘S, <b>Edit › Discard Page Edits</b>. Right-click on the page adds Edit Page.</p>
+<p><span class="mono">duo2 html edit [on|off]</span>: with no argument, “Editing, 2 unsaved changes.” or “Viewing.”<br /><span class="mono">duo2 html text &lt;selector&gt; [&lt;text&gt;]</span>: reads, or sets through the text map, an element’s text; refuses a script’s text.<br /><span class="mono">duo2 html discard</span>; Save is <span class="mono">duo2 doc save</span>; Select Element is <span class="mono">html pick</span>; Comment is <span class="mono">comment add</span>.</p>
+<p><b>Cost:</b> about 7 days (text map and typing 3, bar 1, reload and merge rules 1, verbs, checks and captures 2).</p>
+</div>
+</div>
+</div>
+</body>
+</html>
