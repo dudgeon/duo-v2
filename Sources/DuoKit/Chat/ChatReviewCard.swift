@@ -265,8 +265,11 @@ struct ChatQuestionBody: View {
             else { ChatQuestionOptions(chat: chat, screen: screen, question: q, index: index) }
             HStack(spacing: 6) {
                 ChatKeyedButton(title: "Decline", key: "esc") { Task { await chat.ask(.decline, sig: screen.sig) } }  // action: session chat
-                Button("Chat about this") { Task { await chat.ask(.chat, sig: screen.sig); chat.focusComposer += 1 } }  // action: session chat
-                    .buttonStyle(.duo)
+                // 2.1.340 dropped the row, so the button goes with it (F-767).
+                if screen.rows.contains(where: { $0.kind == .chat }) {
+                    Button("Chat about this") { Task { await chat.ask(.chat, sig: screen.sig); chat.focusComposer += 1 } }  // action: session chat
+                        .buttonStyle(.duo)
+                }
                 Spacer(minLength: 8)
                 Text(hint(q)).duoText(.chatMeta).foregroundStyle(DuoColor.text2)
             }

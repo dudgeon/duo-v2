@@ -38,7 +38,7 @@ public struct ChatSignatures: Sendable, Equatable {
     /// 2.1.337 drops the question: the page is its title, the answers and `1. Submit answers` (F-765).
     public var reviewQuestion = #"Ready to submit your answers\?"#
     public var reviewSubmit = #"^\s*(?:❯\s*)?1\.\sSubmit answers\s*$"#
-    public var questionNav = #"(?i)^\s*(?:Enter to select · |↑/↓ to navigate · (?:←/→ to switch · )?(?:enter to select|space to toggle|enter to submit)\b)"#
+    public var questionNav = #"(?i)^\s*(?:Enter to select · |↑/↓ to navigate · (?:←/→ to switch · )?(?:enter to (?:select|submit|confirm)|space to toggle)\b)"#
     public var busy = #"esc to interrupt"#
     public var modePlan = #"plan mode on"#
     public var modeAcceptEdits = #"accept edits on"#
@@ -433,7 +433,7 @@ public enum ChatScreenReader {
             return r
         }
         // AskUserQuestion's review page.
-        // 2.1.340+ has no title: the page opens with the tab strip (`Ask  Platforms ✔   Timing ✔   Submit`, F-770).
+        // 2.1.340+ has no title: the page opens with the tab strip (`Ask  Platforms ✔   Timing ✔   Submit`, F-767).
         let review = find(s.reviewTitle) >= 0 ? find(s.reviewTitle) : tabsLine(t) ?? -1, asked = find(s.reviewQuestion)
         let first = review >= 0 ? t.indices.first { $0 > review && t[$0].chatIs(s.reviewSubmit) } : nil
         let submit = asked > review ? asked : first ?? -1
@@ -700,7 +700,7 @@ public enum ChatScreenReader {
     }
 
     /// The line of the question's tab strip: `←  ☐ Platforms  ☒ Timing  ✔ Submit  →`, or from 2.1.340 `Ask  Platforms ✔   Timing   Submit`
-    /// and `Ask · Colour` for a single question (F-770). The last such line, so an `Ask` in the feed above can't be taken for it.
+    /// and `Ask · Colour` for a single question (F-767). The last such line, so an `Ask` in the feed above can't be taken for it.
     static func tabsLine(_ t: [String]) -> Int? {
         t.lastIndex { $0.contains("☐") || $0.contains("☒") || $0.chatIs(#"^\s*Ask(?: · |\s{2,})\S"#) }
     }
@@ -742,7 +742,7 @@ public enum ChatScreenReader {
         var qlines: [String] = []
         var afterRule = false
         let widest = t.map(\.count).max() ?? 0
-        let box = #"(?<=\S)\s{2,}(?=[┌│└├])"#   // ├ is the clipped preview's "✂ n lines hidden" row; 2.1.340 draws the question with a `│` bar at its left edge (F-770), so a box needs text before it
+        let box = #"(?<=\S)\s{2,}(?=[┌│└├])"#   // ├ is the clipped preview's "✂ n lines hidden" row; 2.1.340 draws the question with a `│` bar at its left edge (F-767), so a box needs text before it
         func left(_ l: String) -> String {
             guard let m = ChatRegex.get(box).firstMatch(in: l, range: NSRange(location: 0, length: (l as NSString).length)) else { return l }
             return (l as NSString).substring(to: m.range.location)

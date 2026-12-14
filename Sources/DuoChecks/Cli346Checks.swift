@@ -1,11 +1,11 @@
 import DuoKit
 import Foundation
 
-// F-770: Claude Code 2.1.346 against chat mode's screen reader. Screens are the real TUI on the chat spike's mock API
+// F-767: Claude Code 2.1.346 against chat mode's screen reader. Screens are the real TUI on the chat spike's mock API
 // (scratch config): `Spikes/chat-mode/screens/tour-2.1.346` and `cli-2.1.346`. `DUO_CHECKS=cli346` runs these alone.
 // 2.1.340+ lower-cases every dialog key hint, drops previews and "Chat about this", and redraws the question tabs.
 @MainActor func cli346Checks() throws {
-    print("Claude Code 2.1.346: the dialog tour (F-770)")
+    print("Claude Code 2.1.346: the dialog tour (F-767)")
     func tour(_ n: String) -> ChatScreen { ChatScreenReader.read(spikeScreen("tour-2.1.346/\(n).txt"), cols: 100) }
     func more(_ n: String, cols: Int = 100) -> ChatScreen { ChatScreenReader.read(spikeScreen("cli-2.1.346/\(n).txt"), cols: cols) }
     let idle = tour("01-markdown")
@@ -43,6 +43,11 @@ import Foundation
     let odd = more("ask-odd")
     check(odd.kind == .question && odd.other != nil && odd.options.count == 3, "single question, odd rows (\(odd.rows.map { "\($0.kind):\($0.label)" }))")
     check(more("ask-other").other?.value == "my own", "the free-text row, typed, footer 'enter to submit' (\(more("ask-other").rows.map { "\($0.kind):\($0.label)" }))")
+    // A multi-select with the cursor on its free-text row says "enter to confirm" (the live run, F-767).
+    let confirmFoot = ChatScreenReader.read(spikeScreen("cli-2.1.346/ask-other.txt").replacingOccurrences(of: "enter to submit", with: "enter to confirm"), cols: 100)
+    check(confirmFoot.kind == .question && confirmFoot.other != nil, "footer 'enter to confirm' still a question (\(confirmFoot.kind))")
     let other = more("other-repo")
     check(other.kind == .permission && other.options.count == 4 && other.amend, "git in another repository asks (\(other.kind))")
+    let trust = more("trust")
+    check(trust.kind == .trust && ChatScreenReader.wellFormed(trust), "the folder trust prompt, 'enter to confirm · esc to cancel' (\(trust.kind))")
 }
