@@ -17,15 +17,15 @@ public struct ChatSignatures: Sendable, Equatable {
     /// A full-width rule; a named session writes its name into the input box's top rule (F-105).
     public var rule = #"^─{20,}(?: \S.*\S ─+)?$"#
     public var option = #"^\s*(❯)?\s*(\d+)\.\s(\[[ ✔]\]\s)?(.*)$"#
-    public var optionsEnd = #"^\s*(ctrl\+g|Enter to|Esc to)"#
+    public var optionsEnd = #"(?i)^\s*(ctrl\+g|Enter to|Esc to)"#
     public var planTitle = #"^\s*Ready to code\?"#
     public var planQuestion = #"Would you like to proceed\?"#
     /// The permission dialog's question. "Do you want to …?" (2.1.219 to 2.1.293); 2.1.295 adds "Allow this read
     /// outside the working directories?" (F-244), and its binary has "Allow external CLAUDE.md file imports?",
     /// "Trust this directory?", "Would you like to install …?". The dialog also needs numbered options and "Esc to cancel".
     public var permissionQuestion = #"^\s*(Do you want to|Allow|Trust|Would you like to) .*\?\s*$"#
-    public var permissionCancel = #"Esc to cancel"#
-    public var amend = #"Tab to amend"#
+    public var permissionCancel = #"(?i)Esc to cancel"#
+    public var amend = #"(?i)Tab to amend"#
     /// Claude Code's folder trust question at the start of a session in a folder it hasn't trusted (2.1.284 to 2.1.311, F-444):
     /// "Accessing workspace:", the folder (wrapped at the terminal's width, one space in), "Quick safety check: …", and two
     /// unnumbered choices with "No, exit" first and selected.
@@ -33,12 +33,12 @@ public struct ChatSignatures: Sendable, Equatable {
     public var trustBodyStart = #"^\s*Quick safety check:"#
     public var trustYes = "Yes, I trust this folder"
     public var trustNo = "No, exit"
-    public var trustFooter = #"^\s*Enter to confirm · Esc to cancel"#
+    public var trustFooter = #"(?i)^\s*Enter to confirm · Esc to cancel"#
     public var reviewTitle = #"^Review your answers"#
     /// 2.1.337 drops the question: the page is its title, the answers and `1. Submit answers` (F-765).
     public var reviewQuestion = #"Ready to submit your answers\?"#
     public var reviewSubmit = #"^\s*(?:❯\s*)?1\.\sSubmit answers\s*$"#
-    public var questionNav = #"^Enter to select · "#
+    public var questionNav = #"(?i)^\s*(?:Enter to select · |↑/↓ to navigate · (?:←/→ to switch · )?(?:enter to select|space to toggle|enter to submit)\b)"#
     public var busy = #"esc to interrupt"#
     public var modePlan = #"plan mode on"#
     public var modeAcceptEdits = #"accept edits on"#
@@ -56,17 +56,17 @@ public struct ChatSignatures: Sendable, Equatable {
     /// host, so it is named here, F-108). `Try "fix lint errors"`.
     public var inputPlaceholder = #"^Try ".*"$"#
     /// The free-text row's placeholder in AskUserQuestion.
-    public var otherPlaceholder = #"^Type something\.?$"#
+    public var otherPlaceholder = #"^Type something(?: else)?\.?$"#
     /// The slash-command menu under the input.
     public var commandMenu = #"^\s{2}❯ /\S+\s{2,}"#
     /// `/model`'s and `/effort`'s screens (DL-143): a card in chat when both ends are on screen.
     public var modelTitle = #"^\s*Select model\s*$"#
     /// 2.1.337 reorders it: `↑/↓ to navigate · s to use this session only · Enter to save · Esc to cancel` (F-765).
-    public var modelFooter = #"(?:Enter to set as default · s to use this session only|s to use this session only · Enter to save) · Esc to cancel"#
+    public var modelFooter = #"(?i)(?:Enter to set as default · s to use this session only|s to use this session only · Enter to save) · Esc to cancel"#
     public var effortTitle = #"^\s*Effort\s*$"#
     /// 2.1.219's footer has no `s for this session only`, and its slider has an `ultracode` stop (DL-168).
     /// 2.1.337: `←/→ to adjust · s to use this session only · Enter to save · Esc to cancel` (F-765).
-    public var effortFooter = #"←/→ to adjust · (?:Enter to confirm(?: · s for this session only)?|s to use this session only · Enter to save) · Esc to cancel"#
+    public var effortFooter = #"(?i)←/→ to adjust · (?:Enter to confirm(?: · s for this session only)?|s to use this session only · Enter to save) · Esc to cancel"#
     public var effortSessionOnly = #"s (?:for|to use) this session only"#
     /// The levels the slider's `low … max` row names; `ultracode` (2.1.219) and `Tab to toggle` (2.1.296) are not levels.
     public var effortLevels = ["low", "medium", "high", "xhigh", "max"]
@@ -79,7 +79,7 @@ public struct ChatSignatures: Sendable, Equatable {
     public var sideRule = #"^▔{20,}(?: \S.*\S ▔*)?$"#
     /// 2.1.337 indents the panel by two cells where 2.1.323 used four (F-765).
     public var sideQuestion = #"^(?: {2}){1,2}/btw (.+)$"#
-    public var sideFooter = #"^(?: {2}){1,2}(?:\S.* · )?Esc to close\s*$"#
+    public var sideFooter = #"(?i)^(?: {2}){1,2}(?:\S.* · )?Esc to close\s*$"#
     public var sideAnswering = #"^\s*\S\s+Answering…\s*$"#
     /// Chat about this, Next and Submit in a question.
     public var chatAbout = "Chat about this"
@@ -433,12 +433,13 @@ public enum ChatScreenReader {
             return r
         }
         // AskUserQuestion's review page.
-        let review = find(s.reviewTitle), asked = find(s.reviewQuestion)
+        // 2.1.340+ has no title: the page opens with the tab strip (`Ask  Platforms ✔   Timing ✔   Submit`, F-770).
+        let review = find(s.reviewTitle) >= 0 ? find(s.reviewTitle) : tabsLine(t) ?? -1, asked = find(s.reviewQuestion)
         let first = review >= 0 ? t.indices.first { $0 > review && t[$0].chatIs(s.reviewSubmit) } : nil
         let submit = asked > review ? asked : first ?? -1
         if review >= 0, submit > review {
             var r = ChatScreen(kind: .questionReview, sig: "review")
-            r.tabs = tabs(t.first { $0.contains("☐") || $0.contains("☒") } ?? "")
+            r.tabs = tabs(tabsLine(t).map { t[$0] } ?? "")
             r.rows = options(t, from: first ?? submit + 1, to: t.count, cols: width, s)
             r.answers = t[(review + 1)..<submit].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
             return r
@@ -686,7 +687,7 @@ public enum ChatScreenReader {
             if let m = t[i].chatMatch(s.option) {
                 out.append(ChatScreenRow(kind: .option, n: Int(m[2] ?? ""), label: (m[4] ?? "").chatTrim, cursor: m[1] != nil,
                                          checked: m[3].map { $0.contains("✔") }))
-            } else if !out.isEmpty, !t[i].chatTrim.isEmpty, !t[i].chatTrim.chatIs(#"^(Enter to|Esc to|ctrl\+g|─|╌)"#) {
+            } else if !out.isEmpty, !t[i].chatTrim.isEmpty, !t[i].chatTrim.chatIs(#"(?i)^(Enter to|Esc to|ctrl\+g|─|╌)"#) {
                 // A label wrapped at the edge continues it; anything else under a label is its note.
                 if t[i - 1].count >= cols - 4, out[out.count - 1].note.isEmpty {
                     out[out.count - 1].label += " " + t[i].chatTrim
@@ -698,8 +699,20 @@ public enum ChatScreenReader {
         return out
     }
 
-    /// The question strip: `←  ☐ Platforms  ☒ Timing  ✔ Submit  →`.
+    /// The line of the question's tab strip: `←  ☐ Platforms  ☒ Timing  ✔ Submit  →`, or from 2.1.340 `Ask  Platforms ✔   Timing   Submit`
+    /// and `Ask · Colour` for a single question (F-770). The last such line, so an `Ask` in the feed above can't be taken for it.
+    static func tabsLine(_ t: [String]) -> Int? {
+        t.lastIndex { $0.contains("☐") || $0.contains("☒") || $0.chatIs(#"^\s*Ask(?: · |\s{2,})\S"#) }
+    }
+
+    /// The question strip: `←  ☐ Platforms  ☒ Timing  ✔ Submit  →`, or `Ask  Platforms ✔   Timing   Submit` (2.1.340).
     static func tabs(_ strip: String) -> [(done: Bool, label: String)] {
+        if !strip.contains("☐"), !strip.contains("☒"), strip.chatIs(#"^\s*Ask(?: · |\s{2,})\S"#) {
+            let body = strip.chatTrim.dropFirst(3).replacingOccurrences(of: #"^\s*·\s*"#, with: "", options: .regularExpression)
+            return body.components(separatedBy: "  ").map(\.chatTrim).filter { !$0.isEmpty }.map {
+                $0.hasSuffix("✔") ? (true, String($0.dropLast()).chatTrim) : (false, $0)
+            }
+        }
         let r = ChatRegex.get(#"(☐|☒|✔)\s([^☐☒✔→]+?)(?=\s{2}|\s*→|$)"#)
         let ns = strip as NSString
         return r.matches(in: strip, range: NSRange(location: 0, length: ns.length)).map {
@@ -723,13 +736,13 @@ public enum ChatScreenReader {
     }
 
     static func question(_ t: [String], nav: Int, _ s: ChatSignatures) -> ChatScreen {
-        let tabsAt = t.firstIndex { $0.contains("☐") || $0.contains("☒") } ?? -1
+        let tabsAt = tabsLine(Array(t[0..<nav])) ?? -1
         var r = ChatScreen(kind: .question, sig: "")
         r.tabs = tabsAt >= 0 ? tabs(t[tabsAt]) : []
         var qlines: [String] = []
         var afterRule = false
         let widest = t.map(\.count).max() ?? 0
-        let box = #"\s{2,}(?=[┌│└├])"#   // ├ is the clipped preview's "✂ n lines hidden" row
+        let box = #"(?<=\S)\s{2,}(?=[┌│└├])"#   // ├ is the clipped preview's "✂ n lines hidden" row; 2.1.340 draws the question with a `│` bar at its left edge (F-770), so a box needs text before it
         func left(_ l: String) -> String {
             guard let m = ChatRegex.get(box).firstMatch(in: l, range: NSRange(location: 0, length: (l as NSString).length)) else { return l }
             return (l as NSString).substring(to: m.range.location)

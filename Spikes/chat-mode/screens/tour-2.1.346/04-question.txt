@@ -1,0 +1,34 @@
+ 
+⏺ Done. The tool said: "hello"
+
+✻ Cogitated for 0s · done 8:18 AM
+
+❯ SCENARIO:read                                                                                     
+
+  Read 1 file 
+
+⏺ Update(notes.md)
+  ⎿  Rejected update to notes.md
+      1  # Notes
+      2  
+      3 -First line.                                                                         
+      3 +First line, edited.                                                                 
+      4 +Second line.                                                                        
+
+❯ SCENARIO:ask                                                                                      
+     
+⏺ I need one choice from you.
+     
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Colour
+
+  Which colour should the button be?
+  ❯ 1. Blue
+       Matches the brand
+    2. Green
+       Reads as go
+    3. Grey
+       Quiet
+    4. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel
