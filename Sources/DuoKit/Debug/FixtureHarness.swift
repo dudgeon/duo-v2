@@ -248,12 +248,6 @@ public enum FixtureHarness {
             ChatTextLeaf.harnessDrag(parts.count > 1 ? parts[1].components(separatedBy: "|") : [])
         case "chat-drag-send":   // the same, through the window's event dispatch (the visible check, F-768)
             ChatTextLeaf.harnessDrag(parts.count > 1 ? parts[1].components(separatedBy: "|") : [], send: true)
-        case "chat-activate":   // a foreground test launch (DUO_TEST_FOREGROUND=1, Geoff's OK) comes forward and takes key; never a background one
-            if !TestBackground.isOn, let w = NSApp.windows.first(where: { $0.isVisible && $0.canBecomeKey }) {
-                NSApp.activate(ignoringOtherApps: true)
-                w.makeKeyAndOrderFront(nil)
-            }
-            FileHandle.standardError.write(Data("chat-activate: background=\(TestBackground.isOn) active=\(NSApp.isActive) key=\(NSApp.keyWindow != nil)\n".utf8))
         case "chat-key-look":   // the chat selection drawn as in a key window, for a capture where none can be key
             ChatTextLeaf.harnessKeyLook()
         case "chat-copy-key": ChatTextLeaf.harnessCopyKey()   // ⌘C through the menu into a private pasteboard
