@@ -145,7 +145,7 @@ extension ChatSession {
     @discardableResult
     func finish(_ r: ChatAnswerResult) -> ChatAnswerResult {
         if !r.ok, let why = r.why {
-            fallBack(.automatic("Chat mode didn’t send your answer: \(why). Here’s the terminal; chat comes back when it’s done."))
+            fallBack(.automatic("Chat mode didn’t send your answer: \(why). Here’s the terminal; press Back to Chat when you’re done."))
         }
         return r
     }

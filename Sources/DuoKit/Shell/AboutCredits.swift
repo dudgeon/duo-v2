@@ -31,7 +31,7 @@ public enum AboutCredits {
         var text = "Duo includes third-party software:\n\n"
         for c in components { text += "\(c.name): \(c.licence)\n" }
         let out = NSMutableAttributedString(string: text, attributes: body)
-        let link = "\nFull licence texts"
+        let link = "\nFull license texts"
         var linkAttributes = body
         if let url = noticesURL { linkAttributes[.link] = url }
         out.append(NSAttributedString(string: link, attributes: linkAttributes))

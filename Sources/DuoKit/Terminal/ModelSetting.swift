@@ -11,5 +11,5 @@ public enum ModelSetting {
 
     public static func label(_ m: String?) -> String { m.map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "Claude’s default" }
 
-    public static let help = "Used by new sessions, and by sessions you resume or reopen. A model you pick inside a session with /model lasts until you close it; reopened, it goes back to this. A model your organisation has locked still wins."
+    public static let help = "Used by new sessions, and by sessions you resume or reopen. A model you pick inside a session with /model lasts until you close it; reopened, it goes back to this. A model your organization has locked still wins."
 }

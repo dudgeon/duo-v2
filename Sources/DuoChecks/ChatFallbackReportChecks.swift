@@ -74,7 +74,7 @@ import Foundation
     // Rules: a handover and a refused answer.
     do {
         let (c, _) = session("sess-answer", idleText, version: "2.1.293")
-        c.fallBack(.automatic("Chat mode didn’t send your answer: the dialog changed. Here’s the terminal; chat comes back when it’s done."))
+        c.fallBack(.automatic("Chat mode didn’t send your answer: the dialog changed. Here’s the terminal; press Back to Chat when you’re done."))
         check(c.lastFallback?.rule == "answer-refused", "a refused answer: its rule")
         let (h, _) = session("sess-hand", idleText, version: "2.1.293")
         h.fallBack(.handedOver("Amend Claude’s request here, then press Return. Chat comes back after."))
