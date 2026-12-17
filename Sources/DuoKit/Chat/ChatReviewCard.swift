@@ -206,7 +206,7 @@ struct ChatPlanBody: View {
         }
         // The whole plan (the TUI clips it), in a box that scrolls.
         ScrollView(.vertical) {
-            ChatMarkdownView(blocks: ChatMarkdown.parse(chat.planText ?? ""), streaming: false, compact: true)
+            ChatMarkdownView(blocks: ChatMarkdown.parse(chat.planText ?? ""), streaming: false, compact: true, group: "plan")
                 .padding(EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
         }
         .frame(height: 196 + 20 + 2)   // the board's 196 of plan, its 10/14 padding and border outside it

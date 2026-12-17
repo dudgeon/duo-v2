@@ -293,7 +293,7 @@ struct ChatYouBubble: View {
                     if !you.images.isEmpty { ChatSentPictures(pictures: you.images) }
                     if !you.text.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                    ChatMarkdownView(blocks: ChatMarkdown.parse(cut ? lines.prefix(Self.shown).joined(separator: "\n") : you.text), streaming: false)
+                    ChatMarkdownView(blocks: ChatMarkdown.parse(cut ? lines.prefix(Self.shown).joined(separator: "\n") : you.text), streaming: false, group: you.id)
                     if cut {
                         Text("Show all \(lines.count) lines").duoText(.chatMeta).foregroundStyle(DuoColor.text).underline(color: DuoColor.controlEdge)
                             .onActivate { chat.ui.fullYou.insert(you.id) }  // not an action: shows more of what's drawn
@@ -501,7 +501,7 @@ struct ChatClaudeCard: View {
                     } else {
                         switch section.first! {
                         case .thinking(let id, let secs): ChatThinkingRow(id: id, seconds: secs, chat: chat)
-                        case .text(let t): ChatMarkdownView(blocks: ChatMarkdown.parse(t.markdown), streaming: t.streaming, faded: t.cut)
+                        case .text(let t): ChatMarkdownView(blocks: ChatMarkdown.parse(t.markdown), streaming: t.streaming, faded: t.cut, group: t.id)
                         case .asked(let id, let qs):
                             // While the question is up, its card shows it; the list stays once it closes.
                             if !(chat.cardUp && [.question, .questionReview].contains(chat.screen.kind) && id == lastAsked) {
@@ -547,7 +547,7 @@ struct ChatCardSection: View, Equatable {
         } else {
             switch section.first! {
             case .thinking(let id, let secs): ChatThinkingRow(id: id, seconds: secs, chat: chat)
-            case .text(let t): ChatMarkdownView(blocks: ChatMarkdown.parse(t.markdown), streaming: t.streaming, faded: t.cut)
+            case .text(let t): ChatMarkdownView(blocks: ChatMarkdown.parse(t.markdown), streaming: t.streaming, faded: t.cut, group: t.id)
             case .asked(let id, let qs):
                 // While the question is up, its card shows it; the list stays once it closes.
                 if !(chat.cardUp && [.question, .questionReview].contains(chat.screen.kind) && id == lastAsked) {
@@ -643,7 +643,8 @@ struct ChatLinkHover: NSViewRepresentable {
         static func link(in window: NSWindow, at p: NSPoint) -> URL? {
             guard let hit = window.contentView?.hitTest(p) else { return nil }
             var v: NSView? = hit
-            while let x = v, !(x is NSTextField) { v = x.superview }
+            while let x = v, !(x is NSTextField), !(x is ChatTextLeaf) { v = x.superview }
+            if let leaf = v as? ChatTextLeaf { return leaf.link(atWindowPoint: p) }
             guard let field = v as? NSTextField else { return nil }
             return link(in: field, at: field.convert(p, from: nil))
         }

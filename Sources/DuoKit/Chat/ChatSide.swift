@@ -200,7 +200,7 @@ struct ChatSideCard: View {
                 Text(card.answer).duoText(.body).foregroundStyle(DuoColor.text2).fixedSize(horizontal: false, vertical: true)
             } else {
                 ScrollView {
-                    ChatMarkdownView(blocks: ChatMarkdown.parse(card.answer), streaming: false)
+                    ChatMarkdownView(blocks: ChatMarkdown.parse(card.answer), streaming: false, group: "side")
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(maxHeight: 220)

@@ -9,17 +9,57 @@ struct ChatMarkdownView: View {
     var faded = false
     /// The plan card's smaller scale: 13/20 text, 15/22 headings.
     var compact = false
+    /// Names this text for the chat's one selection (F-768): a reply's text segment, your message. Without it, each
+    /// block is SwiftUI's `Text`, selectable alone.
+    var group: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { i, b in
                 // An interrupted reply's last paragraph is drawn faded; headings keep their weight.
-                ChatBlockView(block: b, caret: streaming && i == blocks.count - 1, faded: faded && i == blocks.count - 1, compact: compact)
+                ChatBlockView(block: b, caret: streaming && i == blocks.count - 1, faded: faded && i == blocks.count - 1, compact: compact,
+                              leaf: ChatSpan.on ? group.map { ChatLeafPlace(group: $0, path: [i]) } : nil)
             }
             if streaming, blocks.isEmpty { ChatCaret() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Where a block sits for the chat's selection, and how its text is copied with others (F-768).
+struct ChatLeafPlace {
+    var group: String
+    var path: [Int]
+    var info = ChatLeafInfo()
+    /// A nested block's indent when copied (a list inside a list).
+    var indent = ""
+
+    func child(_ more: [Int], info: ChatLeafInfo, indent: String? = nil) -> ChatLeafPlace {
+        ChatLeafPlace(group: group, path: path + more, info: info, indent: indent ?? self.indent)
+    }
+
+    var key: ChatLeafKey { ChatLeafKey(group: group, path: path) }
+
+    /// The same place, copied as code.
+    func code(_ language: String?) -> ChatLeafInfo { var i = info; i.kind = .code(language: language); return i }
+
+    /// A table cell's place: the table's path, then its row and column.
+    func cell(row: Int, column: Int, header: Bool) -> ChatLeafPlace {
+        child([row, column], info: ChatLeafInfo(kind: .cell(row: row, column: column, header: header), container: info.container ?? path))
+    }
+
+    /// A list item's block: its marker before the item's first block when copied; nested lists indent.
+    func item(ordered: Bool, number: Int, task: Bool?, item: Int, block: Int) -> ChatLeafPlace {
+        let marker = ordered ? "\(number)." : task.map { $0 ? "- [x]" : "- [ ]" } ?? "-"
+        let follow = indent + String(repeating: " ", count: (ordered ? marker.count : 1) + 1)
+        return child([item, block], info: ChatLeafInfo(prefix: block == 0 ? indent + marker + " " : follow, follow: follow, container: info.container ?? path),
+                     indent: follow)
+    }
+
+    /// A quoted block.
+    func quoted(_ k: Int) -> ChatLeafPlace {
+        child([k], info: ChatLeafInfo(prefix: indent + "> ", follow: indent + "> ", container: info.container ?? path))
     }
 }
 
@@ -33,14 +73,15 @@ struct ChatBlockView: View {
     var caret = false
     var faded = false
     var compact = false
+    var leaf: ChatLeafPlace? = nil
 
     var body: some View {
         switch block {
         case .heading(let level, let text):
-            ChatInlineText(text: text, style: compact ? .chatPlanHeading : level <= 1 ? .chatHeading1 : level == 2 ? .chatHeading : .chatHeading3, caret: caret)
+            inline(text, style: compact ? .chatPlanHeading : level <= 1 ? .chatHeading1 : level == 2 ? .chatHeading : .chatHeading3, faded: false)
                 .accessibilityAddTraits(.isHeader)
         case .paragraph(let text):
-            ChatInlineText(text: text, style: compact ? .body : .chatBody, caret: caret, color: faded ? DuoColor.text2 : DuoColor.text)
+            inline(text, style: compact ? .body : .chatBody, faded: faded)
         case .list(let ordered, let start, let items):
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.offset) { i, rawItem in
@@ -60,16 +101,25 @@ struct ChatBlockView: View {
                             .padding(.trailing, ordered ? 6 : 2)
                         VStack(alignment: .leading, spacing: 4) {
                             ForEach(Array(item.enumerated()), id: \.offset) { j, b in
-                                ChatBlockView(block: b, caret: caret && i == items.count - 1 && j == item.count - 1, compact: compact)
+                                ChatBlockView(block: b, caret: caret && i == items.count - 1 && j == item.count - 1, compact: compact,
+                                              leaf: leaf?.item(ordered: ordered, number: start + i, task: task, item: i, block: j))
                             }
                         }
                     }
                 }
             }
-        case .code(_, let text):
+        case .code(let language, let text):
             HStack(alignment: .top, spacing: 10) {
-                Text(text).duoText(.mono).foregroundStyle(DuoColor.text)
-                    .textSelection(.enabled)
+                Group {
+                    if let leaf {
+                        ChatLeafText(text: ChatLeafStyle.plain(text, style: .mono, color: DuoNSColor.text), plain: text, key: leaf.key,
+                                     info: leaf.code(language), measureKey: "code\u{1}" + text)
+                            .baseline(.mono)
+                    } else {
+                        Text(text).duoText(.mono).foregroundStyle(DuoColor.text)
+                            .textSelection(.enabled)
+                    }
+                }
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 ChatCopyButton(text: text)
@@ -79,15 +129,15 @@ struct ChatBlockView: View {
         case .table(let header, let rows):
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 0) {
                 GridRow {
-                    ForEach(Array(header.enumerated()), id: \.offset) { _, h in
-                        Text(ChatMarkdown.inline(h)).duoText(.chip).foregroundStyle(DuoColor.text2).padding(.vertical, 5)
+                    ForEach(Array(header.enumerated()), id: \.offset) { c, h in
+                        cell(h, row: 0, column: c, header: true).padding(.vertical, 5)
                     }
                 }
                 DuoColor.selected.frame(height: DuoMetric.borderHairline).gridCellColumns(max(1, header.count))
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
+                ForEach(Array(rows.enumerated()), id: \.offset) { r, row in
                     GridRow {
                         ForEach(0..<header.count, id: \.self) { c in
-                            Text(ChatMarkdown.inline(c < r.count ? r[c] : "")).duoText(.body).foregroundStyle(DuoColor.text).padding(.vertical, 5)
+                            cell(c < row.count ? row[c] : "", row: r + 1, column: c, header: false).padding(.vertical, 5)
                         }
                     }
                     DuoColor.selected.frame(height: DuoMetric.borderHairline).gridCellColumns(max(1, header.count))
@@ -98,12 +148,37 @@ struct ChatBlockView: View {
             HStack(alignment: .top, spacing: 10) {
                 DuoColor.rule.frame(width: 2)
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(inner.enumerated()), id: \.offset) { _, b in ChatBlockView(block: b).foregroundStyle(DuoColor.text2) }
+                    ForEach(Array(inner.enumerated()), id: \.offset) { k, b in ChatBlockView(block: b, leaf: leaf?.quoted(k)).foregroundStyle(DuoColor.text2) }
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
         case .rule:
             DuoColor.rule.frame(height: DuoMetric.borderHairline)
+        }
+    }
+
+    /// A paragraph or heading: a block of the chat's one selection, or SwiftUI's `Text` without a place.
+    @ViewBuilder func inline(_ text: String, style: DuoTextStyle, faded: Bool) -> some View {
+        if let leaf {
+            let a = ChatLeafStyle.inline(text, style: style, color: faded ? DuoNSColor.text2 : DuoNSColor.text, caret: caret)
+            ChatLeafText(text: a, plain: a.string.replacingOccurrences(of: "\u{FFFC}", with: ""), key: leaf.key, info: leaf.info,
+                         measureKey: "\(style)\u{1}\(caret)\u{1}" + text)
+                .baseline(style)
+        } else {
+            ChatInlineText(text: text, style: style, caret: caret, color: faded ? DuoColor.text2 : DuoColor.text)
+        }
+    }
+
+    /// A table cell: the header in `chip` and `text2`, the rest in `body`.
+    @ViewBuilder func cell(_ text: String, row: Int, column: Int, header: Bool) -> some View {
+        let style: DuoTextStyle = header ? .chip : .body
+        if let leaf {
+            let place = leaf.cell(row: row, column: column, header: header)
+            let a = ChatLeafStyle.cell(text, style: style, color: header ? DuoNSColor.text2 : DuoNSColor.text)
+            ChatLeafText(text: a, plain: a.string, key: place.key, info: place.info, measureKey: "cell\u{1}\(style)\u{1}" + text)
+                .baseline(style)
+        } else {
+            Text(ChatMarkdown.inline(text)).duoText(style).foregroundStyle(header ? DuoColor.text2 : DuoColor.text)
         }
     }
 }
