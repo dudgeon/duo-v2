@@ -246,6 +246,18 @@ public enum FixtureHarness {
             }
         case "chat-drag":   // chat-drag:<text>|<text>[|shift:<text>]: a mouse drag in the chat from the start of the first text to the end of the second (F-768)
             ChatTextLeaf.harnessDrag(parts.count > 1 ? parts[1].components(separatedBy: "|") : [])
+        case "chat-drag-send":   // the same, through the window's event dispatch (the visible check, F-768)
+            ChatTextLeaf.harnessDrag(parts.count > 1 ? parts[1].components(separatedBy: "|") : [], send: true)
+        case "chat-activate":   // a foreground test launch (DUO_TEST_FOREGROUND=1, Geoff's OK) comes forward and takes key; never a background one
+            if !TestBackground.isOn, let w = NSApp.windows.first(where: { $0.isVisible && $0.canBecomeKey }) {
+                NSApp.activate(ignoringOtherApps: true)
+                w.makeKeyAndOrderFront(nil)
+            }
+            FileHandle.standardError.write(Data("chat-activate: background=\(TestBackground.isOn) active=\(NSApp.isActive) key=\(NSApp.keyWindow != nil)\n".utf8))
+        case "chat-key-look":   // the chat selection drawn as in a key window, for a capture where none can be key
+            ChatTextLeaf.harnessKeyLook()
+        case "chat-copy-key": ChatTextLeaf.harnessCopyKey()   // ⌘C through the menu into a private pasteboard
+        case "chat-menu": ChatTextLeaf.harnessMenu(parts.count > 1 ? parts[1] : "")   // chat-menu:<text>: the text's right-click menu, logged
         case "code-copy":   // code-copy: presses the Copy on the code block `chat-code-reply` added
             let md = "Build and check it from the work tree:\n\n```bash\nswift build --product duo2\nswift run DuoChecks\n```\n\nThen open the app."
             CodeCopyFlash.shared.seconds = 30   // held so the capture, which lands after the 1.5 s, still shows the moment

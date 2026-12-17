@@ -260,8 +260,12 @@ public enum ChatSelectionCopy {
     }
 
     /// Whether the selection is drawn in the accent (the window is key and one of these blocks has the keyboard).
+    /// The harness's `chat-key-look`: draw as a key window would, for a capture taken where no window can be key
+    /// (a background run, a locked screen). Never set by the app.
+    static var drawAsKey = false
+
     var emphasized: Bool {
-        guard let w = owner?.window, w.isKeyWindow, let fr = w.firstResponder as? ChatTextLeaf else { return false }
+        guard let w = owner?.window, w.isKeyWindow || Self.drawAsKey, let fr = w.firstResponder as? ChatTextLeaf else { return false }
         return fr.center === self
     }
 
@@ -278,10 +282,13 @@ public enum ChatSelectionCopy {
         return ChatSelectionCopy.text(parts)
     }
 
+    /// Where Copy writes: the general pasteboard; a private one in the harness, so a test never touches the user's clipboard.
+    static var pasteboard = NSPasteboard.general
+
     func copy() {
         let t = copiedText()
         guard !t.isEmpty else { return }
-        let pb = NSPasteboard.general
+        let pb = Self.pasteboard
         pb.clearContents()
         pb.setString(t, forType: .string)
     }
@@ -451,7 +458,38 @@ final class ChatTextLeaf: NSTextView {
     override func menu(for event: NSEvent) -> NSMenu? {
         let m = NSMenu()
         m.addItem(withTitle: "Copy", action: #selector(copy(_:)), keyEquivalent: "")
+        // Look Up the selection (or the word under the pointer), as the text field's menu offered.
+        let p = convert(event.locationInWindow, from: nil)
+        if let (word, at) = lookUpTarget(at: p) {
+            let item = m.addItem(withTitle: "Look Up “\(word.count > 24 ? String(word.prefix(23)) + "…" : word)”", action: #selector(lookUpChosen(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = [word, NSValue(point: at)]
+        }
         return m
+    }
+
+    /// What Look Up shows: this block's selected text, else the word under the pointer; and where its first glyph sits.
+    func lookUpTarget(at p: NSPoint) -> (String, NSPoint)? {
+        guard let ts = textStorage, ts.length > 0, let lm = layoutManager, let tc = textContainer else { return nil }
+        var r = key.flatMap { center?.range(for: $0, length: ts.length) }
+        if r == nil {
+            let i = min(characterIndexForInsertion(at: p), ts.length - 1)
+            r = selectionRange(forProposedRange: NSRange(location: max(0, i), length: 0), granularity: .selectByWord)
+        }
+        guard let range = r, range.length > 0 else { return nil }
+        let word = (ts.string as NSString).substring(with: range).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !word.isEmpty else { return nil }
+        let g = lm.glyphIndexForCharacter(at: range.location)
+        let frag = lm.lineFragmentRect(forGlyphAt: g, effectiveRange: nil)
+        let at = NSPoint(x: frag.minX + lm.location(forGlyphAt: g).x, y: frag.minY + lm.location(forGlyphAt: g).y)
+        return (word, at)
+    }
+
+    @objc func lookUpChosen(_ sender: NSMenuItem) {
+        guard let pair = sender.representedObject as? [Any], let word = pair.first as? String, let at = (pair.last as? NSValue)?.pointValue,
+              let ts = textStorage, ts.length > 0 else { return }
+        let attrs = ts.attributes(at: 0, effectiveRange: nil).filter { $0.key == .font || $0.key == .foregroundColor }
+        showDefinition(for: NSAttributedString(string: word, attributes: attrs), at: at)
     }
 
     override func resignFirstResponder() -> Bool {
