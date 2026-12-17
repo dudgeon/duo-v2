@@ -1254,5 +1254,6 @@ func spikeScreen(_ name: String) -> String {
     try trustStartChecks()
     try chatResizeChecks()
     try chatCarryChecks()
+    chatSelectChecks()
     duoSignalChecks()
 }

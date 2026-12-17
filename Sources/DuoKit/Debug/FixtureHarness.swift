@@ -244,6 +244,8 @@ public enum FixtureHarness {
             if let c = model.visibleSessionId.flatMap(model.chat(for:)) {
                 c.log.items.append(.claude(ChatTurn(id: "t-code", uuid: "uuid-code", segments: [.text(ChatText(id: "x-code", markdown: "Build and check it from the work tree:\n\n```bash\nswift build --product duo2\nswift run DuoChecks\n```\n\nThen open the app.", streaming: false))])))
             }
+        case "chat-drag":   // chat-drag:<text>|<text>[|shift:<text>]: a mouse drag in the chat from the start of the first text to the end of the second (F-768)
+            ChatTextLeaf.harnessDrag(parts.count > 1 ? parts[1].components(separatedBy: "|") : [])
         case "code-copy":   // code-copy: presses the Copy on the code block `chat-code-reply` added
             let md = "Build and check it from the work tree:\n\n```bash\nswift build --product duo2\nswift run DuoChecks\n```\n\nThen open the app."
             CodeCopyFlash.shared.seconds = 30   // held so the capture, which lands after the 1.5 s, still shows the moment

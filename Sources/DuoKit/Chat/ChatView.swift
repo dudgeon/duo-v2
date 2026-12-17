@@ -603,9 +603,9 @@ struct ChatLinkStatus: View {
     }
 }
 
-/// Finds the link under the pointer in the transcript. Selectable `Text` is an AppKit text field
-/// (F-159) and SwiftUI says nothing about which run is hovered, so a mouse-moved monitor finds the
-/// field under the pointer, lays its string out as the field draws it and reads `.link` there.
+/// Finds the link under the pointer in the transcript. Chat's text is a `ChatTextLeaf` (F-768), or where SwiftUI's
+/// selectable `Text` remains, an AppKit text field (F-159), and SwiftUI says nothing about which run is hovered, so a
+/// mouse-moved monitor finds the view under the pointer and reads `.link` at the glyph there.
 struct ChatLinkHover: NSViewRepresentable {
     let changed: @MainActor (URL?) -> Void
 

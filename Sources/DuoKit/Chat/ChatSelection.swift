@@ -120,7 +120,7 @@ public enum ChatSelectionCopy {
     private var groupY: [String: CGFloat] = [:]
     private(set) var anchor: Point?
     private(set) var focus: Point?
-    private var observers: [NSObjectProtocol] = []
+    nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
 
     init(owner: NSView) {
         self.owner = owner
@@ -134,6 +134,8 @@ public enum ChatSelectionCopy {
             })
         }
     }
+
+    deinit { for o in observers { NotificationCenter.default.removeObserver(o) } }
 
     /// The space leaves are ordered in: the scroll view's document, which scrolling doesn't move.
     private var space: NSView? { (owner as? NSScrollView)?.documentView ?? owner }
@@ -297,10 +299,16 @@ final class ChatTextLeaf: NSTextView {
     private var downLink: URL?
     private var shown: NSRange?
     private var shownText: NSAttributedString?
+    private var ownedStorage: NSTextStorage?
 
     static func make() -> ChatTextLeaf {
-        let v = ChatTextLeaf(usingTextLayoutManager: false)
-        v.textContainer?.replaceLayoutManager(ChatLeafLayout())
+        // The text system built once, with its own layout manager (cheaper than NSTextView's default, then a swap).
+        let storage = NSTextStorage(), layout = ChatLeafLayout()
+        let container = NSTextContainer(size: NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+        storage.addLayoutManager(layout)
+        layout.addTextContainer(container)
+        let v = ChatTextLeaf(frame: .zero, textContainer: container)
+        v.ownedStorage = storage   // a text view made on a container doesn't keep its text system alive
         v.isEditable = false
         v.isSelectable = true
         v.isRichText = true
@@ -322,7 +330,7 @@ final class ChatTextLeaf: NSTextView {
     func set(_ text: NSAttributedString, plain: String, key: ChatLeafKey, info: ChatLeafInfo) {
         let keyChanged = key != self.key
         if keyChanged, let c = center { c.unregister(self) }
-        if text !== shownText, textStorage?.isEqual(to: text) != true { textStorage?.setAttributedString(text) }
+        if text !== shownText { textStorage?.setAttributedString(text) }   // memoized: the same text is the same object
         shownText = text
         self.plain = plain; self.key = key; self.info = info
         if keyChanged { center?.register(self) } else { center?.changed(self) }
