@@ -61,6 +61,7 @@ func repoFixture() throws -> Fixture {
     if ProcessInfo.processInfo.environment["DUO_CHECKS"] == "cli325" { return try cli325Checks() }
     if ProcessInfo.processInfo.environment["DUO_CHECKS"] == "cli337" { return try cli337Checks() }
     if ProcessInfo.processInfo.environment["DUO_CHECKS"] == "cli346" { return try cli346Checks() }
+    if ProcessInfo.processInfo.environment["DUO_CHECKS"] == "cli353" { return try cli353Checks() }
     if ProcessInfo.processInfo.environment["DUO_CHECKS"] == "office-comments" { try officeCommentChecks(); try officeMarginChecks(); return }
     if ProcessInfo.processInfo.environment["DUO_CHECKS"] == "pdf" { return try pdfChecks() }
     if ProcessInfo.processInfo.environment["DUO_CHECKS"] == "chat-live" { return try chatLiveChecks() }
@@ -2029,6 +2030,7 @@ func repoFixture() throws -> Fixture {
     try cli325Checks()  // Cli325Checks.swift: Claude Code 2.1.323 to 2.1.325 (F-731 to F-734)
     try cli337Checks()  // Cli337Checks.swift: Claude Code 2.1.337 (F-765)
     try cli346Checks()  // Cli346Checks.swift: Claude Code 2.1.346 (F-767)
+    try cli353Checks()  // Cli353Checks.swift: Claude Code 2.1.353 (F-769)
     try btwChecks()  // BtwChecks.swift: /btw in chat, the side card (DL-344, F-688 to F-690)
     try rewindChecks()  // RewindChecks.swift: a rewound transcript's live branch (F-656)
     walkGuardChecks()  // WalkGuardChecks.swift: every walk goes through ProtectedFolders (F-302)

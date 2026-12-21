@@ -29,8 +29,10 @@ public struct ChatSignatures: Sendable, Equatable {
     /// Claude Code's folder trust question at the start of a session in a folder it hasn't trusted (2.1.284 to 2.1.311, F-444):
     /// "Accessing workspace:", the folder (wrapped at the terminal's width, one space in), "Quick safety check: …", and two
     /// unnumbered choices with "No, exit" first and selected.
-    public var trustTitle = #"^\s*Accessing workspace:\s*$"#
-    public var trustBodyStart = #"^\s*Quick safety check:"#
+    public var trustTitle = #"^\s*(?:Accessing workspace:|Trust this folder\?)\s*$"#
+    /// 2.1.353 redraws it: "Trust this folder?", the folder, "Files here can run code without asking. Learn more: …", the
+    /// same two choices (F-769).
+    public var trustBodyStart = #"^\s*(?:Quick safety check:|Files here can run code)"#
     public var trustYes = "Yes, I trust this folder"
     public var trustNo = "No, exit"
     public var trustFooter = #"(?i)^\s*Enter to confirm · Esc to cancel"#

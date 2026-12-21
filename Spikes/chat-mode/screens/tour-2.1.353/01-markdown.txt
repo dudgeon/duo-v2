@@ -1,0 +1,34 @@
+
+
+❯ SCENARIO:md                                                                                       
+ 
+⏺ Results
+
+  Here is bold, italic, code and a link (https://example.com).
+
+  ┌─────┬───────┐
+  │ Col │ Value │
+  ├─────┼───────┤
+  │ a   │ 1     │
+  ├─────┼───────┤
+  │ b   │ 2     │
+  └─────┴───────┘
+
+  let x = 1     
+  print(x)
+
+  - one
+  - two
+    - nested
+
+  See /tmp/example.txt:12 for more.
+   
+✻ Brewed for 3s · done 8:20 AM
+                                                                                ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────
+❯  
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⚠ ~/.claude/CLAUDE.md and ~/.claude/rules no longer load here because CLAUDE_CONFIG_DIR is set ·
+  to keep using CLAUDE.md, add @~/.claude/CLAUDE.md to 
+  ~/repos/duo-v2/.claude/worktrees/cc-2-1-353/Spikes/chat-mode/scratch/cfg/CLAUDE.md
+  ⏸ manual mode on · ? for shortcuts · ← for agents
