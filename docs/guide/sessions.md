@@ -28,6 +28,10 @@ If you'd rather read a session as a conversation, show it as **Chat**. Claude's 
 
 Hover over a turn for its actions. **Copy** takes it as Markdown (a code block has its own Copy button too). **Rewind**, under your own messages, goes back to that point: Duo asks first whether to rewind the conversation only, or the files that turn changed as well. **Fork** opens a new session that carries on from there and leaves this one alone. Rewind and Fork wait until Claude finishes.
 
+### Selecting and copying
+
+A drag in chat runs on across lines, blocks and turns: from your message through Claude's heading, paragraph, table, list and into a code block. Double-click takes a word, triple-click a paragraph, ⇧-click extends the selection, and <kbd>⌘A</kbd> takes the whole reply. **Copy** (<kbd>⌘C</kbd>) gives clean text: a blank line between blocks and turns, list items with their markers, code fenced with its language, tables as Markdown rows, and inline code without its backticks. Right-click the selection, or a word, for **Look Up**. Tool output and diffs keep their own selection.
+
 ### Side questions
 
 Type `/btw` and a question in the reply box to ask something on the side while Claude keeps working. The answer shows as a card where the reply box was; start typing to close it, and the **Side question · Show** line brings it back while Duo is running.

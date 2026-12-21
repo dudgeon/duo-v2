@@ -34,7 +34,7 @@ Duo v2 tests one idea: once Claude is part of how you work, organise around your
 | **A folder per piece of work.** A project is a folder with a one-page `_PROJECT.md`: the goal, how it's going, the next step. | Will people keep a short brief current if it's what they see every day? |
 | **Context, once.** A `CLAUDE.md` at the top of your Home folder is read by every session in the projects inside it. | How much re-explaining does it save? |
 | **What needs you, first.** Every question and permission Claude is waiting on, across projects, longest wait first. | Does one queue beat checking tabs? |
-| **Documents beside the conversation.** Claude in the middle, the document on the right, Claude's additions highlighted. | Is reviewing Claude's work here better than in your usual editor? |
+| **Documents beside the conversation.** Claude in the middle, the document on the right, Claude's additions highlighted, and HTML pages you can edit in place and comment on. | Is reviewing and fixing Claude's work here better than in your usual editor? |
 | **Two views, one click apart.** All your projects, or one of them, and search across everything. | Is a map of projects the right way to see your work? |
 | **Plain files.** Projects, Home and tasks are ordinary Markdown files you can open anywhere. | Does this hold up as projects pile up? |
 
